@@ -1,0 +1,21 @@
+Fu Gam v2 laser-cut parts (3 mm plywood, units mm, layer CUT=red, ENGRAVE=blue)
+
+bottom.dxf  x1  (340.0 x 290.0)  Floor. L298N holes on a 37 mm square; check against your board.
+front_wall.dxf  x1  (340.0 x 77.0)  
+back_wall.dxf  x1  (340.0 x 77.0)  Cable slot for 12 V adapter plug and both USB cables.
+side_wall.dxf  x2  (290.0 x 77.0)  
+deck.dxf  x1  (340.0 x 290.0)  Lift-off lid. Engraved: rail footprint, contact pad outlines, direction arrows.
+lid_locator_long.dxf  x2  (333.0 x 10.0)  Glue under deck 3.5 mm in from front/back edges.
+lid_locator_short.dxf  x2  (263.0 x 10.0)  Glue under deck 3.5 mm in from side edges, between the long strips.
+marquee.dxf  x1  (240.0 x 113.0)  Stands in deck slots behind the rail; LED boards mount behind the windows.
+board_ledge.dxf  x1  (200.0 x 6.0)  Glue to marquee back, top edge at 27 mm above deck; LED boards rest on it.
+gusset.dxf  x2  (40.0 x 83.0)  Glue vertical edge to marquee back.
+rail_end_plate.dxf  x2  (24.0 x 21.0)  M3 screw into the tapped rail end (verify thread).
+limit_bracket.dxf  x2  (40.0 x 27.0)  One shared 2.7 mm slot for both M2.5 switch screws; slide the switch to tune the trigger point.
+carriage_top.dxf  x1  (24.0 x 46.0)  String ties at front holes, contact wire through rear hole.
+carriage_strip.dxf  x4  (24.0 x 5.0)  Two layers per side, glued under carriage_top leaving a 10.4 mm channel.
+drive_pulley_flange.dxf  x2  (32.0 x 32.0)  
+drive_pulley_core.dxf  x3  (20.0 x 20.0)  1 groove layer + 2 spacer layers under the lower flange.
+idler_pulley_flange.dxf  x2  (32.0 x 32.0)  
+idler_pulley_core.dxf  x3  (20.0 x 20.0)  1 groove layer + 2 spacer layers under the lower flange.
+lcd_cradle.dxf  x2  (70.0 x 44.0)  Glue under deck centered on the LCD window.
