@@ -5,18 +5,19 @@ import analogio
 BUTTON_PIN = board.A1
 LADDER_PIN = board.A0
 PULLUP = 10_000
-LEFT_BUTTON_RATIO = 0.420
-RIGHT_BUTTON_RATIO = 0.612
+LEFT_BUTTON_RATIO = 0.255
+RIGHT_BUTTON_RATIO = 0.500
 STATUS_INTERVAL = 2.0
 WARN_MARGIN = 0.05
 
 LADDER = (
     ("LEFT LIMIT", 0),
-    ("column 1 pads", 1_000),
-    ("column 2 pads", 3_300),
-    ("column 3 pads", 6_800),
+    ("column 1 pads", 3_300),
+    ("column 2 pads", 6_800),
+    ("column 3 pads", 20_000),
     ("RIGHT LIMIT", 33_000),
 )
+ZONE_TOLERANCE = 0.04  # keep in sync with code.py
 
 
 def resistance(ratio):
@@ -46,11 +47,29 @@ def decode(ratio, zones):
     return name, expected
 
 
+def decode_position(ratio):
+    name, expected = decode(ratio, POSITION_ZONES)
+    if abs(ratio - expected) > ZONE_TOLERANCE:
+        return "between zones", expected
+    return name, expected
+
+
 def report(label, ratio, zones):
     name, expected = decode(ratio, zones)
     error = abs(ratio - expected)
     flag = "  <-- off by {:.3f}, check wiring/resistor".format(error) if error > WARN_MARGIN else ""
     print("{:<8} {:<14} ratio {:.3f} (expected {:.3f}){}".format(label, name, ratio, expected, flag))
+    return name
+
+
+def report_position(ratio):
+    name, expected = decode_position(ratio)
+    if name == "between zones":
+        nearest, _ = decode(ratio, POSITION_ZONES)
+        print("A0:      {:<14} ratio {:.3f} (nearest {} at {:.3f}; game ignores this)".format(
+            name, ratio, nearest, expected))
+    else:
+        report("A0:", ratio, POSITION_ZONES)
     return name
 
 
@@ -73,13 +92,13 @@ while True:
     b_ratio = read(buttons)
     p_ratio = read(ladder)
     b_name, _ = decode(b_ratio, BUTTON_ZONES)
-    p_name, _ = decode(p_ratio, POSITION_ZONES)
+    p_name, _ = decode_position(p_ratio)
 
     if b_name != last_button:
         report("A1:", b_ratio, BUTTON_ZONES)
         last_button = b_name
     if p_name != last_position:
-        report("A0:", p_ratio, POSITION_ZONES)
+        report_position(p_ratio)
         last_position = p_name
 
     now = time.monotonic()

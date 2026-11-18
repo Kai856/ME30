@@ -31,6 +31,7 @@ Overall size: 340 × 290 × 80 mm (13.4 × 11.4 × 3.1 in), plus the marquee sta
 ## Pin plan (no STEMMA QT connector needed)
 - L298N: ENA, ENB and 5V-EN jumpers all ON. IN1–IN4 from D0, D1, CLK, A3, each with a 10 kΩ pulldown to GND.
 - Buttons: 10 kΩ from KB2040 3V to A1; left button A1 → 3.3 kΩ → button → GND; right button A1 → 10 kΩ → button → GND.
+- Position ladder: 10 kΩ from KB2040 3V to A0, 0.1 µF from A0 to GND. Each switch goes A0 → resistor → switch → GND: left limit direct (0 Ω), column 1 pads 3.3 kΩ, column 2 pads 6.8 kΩ, column 3 pads 20 kΩ, right limit 33 kΩ. Expected A0 ratios: 0, 0.248, 0.405, 0.667, 0.767, and 1.0 with nothing closed. If you change a resistor, update `LADDER` in both `code.py` and `input_test.py`.
 - Display link: main A2 → display KB2040 RX (D1), plus shared GND.
 
 ## First power-up

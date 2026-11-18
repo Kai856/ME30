@@ -35,19 +35,24 @@ ZONE_CONFIRM_READS = 2
 STATUS_RESEND = 2.0
 
 BUTTON_PULLUP = 10_000
-LEFT_BUTTON_RATIO = 0.420
-RIGHT_BUTTON_RATIO = 0.612
+LEFT_BUTTON_RATIO = 0.255
+RIGHT_BUTTON_RATIO = 0.500
 
 LEFT_LIMIT = "left"
 RIGHT_LIMIT = "right"
 LADDER_PULLUP = 10_000
 LADDER = (
     (LEFT_LIMIT, 0),
-    (0, 1_000),
-    (1, 3_300),
-    (2, 6_800),
+    (0, 3_300),
+    (1, 6_800),
+    (2, 20_000),
     (RIGHT_LIMIT, 33_000),
 )
+# A ladder reading farther than this from every expected ratio is treated as a
+# bad/bouncing contact and ignored (the last confirmed zone is kept). Must stay
+# below half the smallest gap between expected ratios (checked at boot).
+ZONE_TOLERANCE = 0.04
+UNKNOWN = "unknown"
 
 STARTING_LIVES = 3
 SHOT_INTERVAL = 0.05
@@ -91,6 +96,8 @@ def log(*args):
 def zone_name(zone):
     if zone is None:
         return "none"
+    if zone == UNKNOWN:
+        return "between zones"
     if zone in (LEFT_LIMIT, RIGHT_LIMIT):
         return zone + " limit"
     return "column {}".format(zone + 1)
@@ -125,6 +132,10 @@ class Debounced:
 
     def update(self):
         raw, self.ratio = self.reader()
+        if raw == UNKNOWN:
+            # Untrustworthy reading: hold the confirmed value and restart confirmation.
+            self.count = 0
+            return self.value
         if raw == self.value:
             self.count = 0
             self.candidate = raw
@@ -147,8 +158,18 @@ def any_button():
 
 def read_ladder():
     ratio = sum(ladder.value for _ in range(4)) / (4 * 65535)
-    zone = min(ZONES, key=lambda z: abs(z[1] - ratio))[0]
+    zone, expected = min(ZONES, key=lambda z: abs(z[1] - ratio))
+    if abs(ratio - expected) > ZONE_TOLERANCE:
+        return UNKNOWN, ratio
     return zone, ratio
+
+
+def settle_ladder(attempts=50):
+    for _ in range(attempts):
+        zone, ratio = read_ladder()
+        if zone != UNKNOWN:
+            return zone, ratio
+    return None, ratio
 
 
 class Stepper:
@@ -384,6 +405,11 @@ def game_over(score):
 log("boot: Fu Gam v2 starting")
 for zone, expected in ZONES:
     log("boot: ladder {:<14} expects ratio {:.3f}".format(zone_name(zone), expected))
+_ratios = sorted(expected for _, expected in ZONES)
+_min_gap = min(b - a for a, b in zip(_ratios, _ratios[1:]))
+log("boot: ladder tolerance {:.3f}, smallest gap {:.3f}".format(ZONE_TOLERANCE, _min_gap))
+if ZONE_TOLERANCE >= _min_gap / 2:
+    log("boot: WARNING ZONE_TOLERANCE overlaps neighbouring zones; lower it or respace the ladder")
 for state, expected in BUTTON_ZONES:
     label = {-1: "left", 1: "right", 0: "both", None: "none"}[state]
     log("boot: buttons {:<5} expects ratio {:.3f}".format(label, expected))
@@ -397,7 +423,7 @@ intro()
 if HOME_ON_BOOT:
     home()
 game = Game()
-last_zone, ratio = read_ladder()
+last_zone, ratio = settle_ladder()
 log("boot: carriage at {} (ratio {:.3f})".format(zone_name(last_zone), ratio))
 button_filter = Debounced(read_buttons, BUTTON_CONFIRM_READS, None)
 zone_filter = Debounced(read_ladder, ZONE_CONFIRM_READS, last_zone)
@@ -439,7 +465,7 @@ while True:
     last_zone = zone
 
     if DEBUG_LADDER_STREAM and now - last_stream >= LADDER_STREAM_INTERVAL:
-        log("ladder: ratio={:.3f} zone={}".format(ratio, zone_name(zone)))
+        log("ladder: ratio={:.3f} zone={} (confirmed)".format(ratio, zone_name(zone)))
         last_stream = now
 
     game.update(now)
@@ -447,7 +473,7 @@ while True:
     if game.lives <= 0:
         game_over(game.score)
         game.reset()
-        last_zone, _ = read_ladder()
+        last_zone, _ = settle_ladder()
         zone_filter.value = last_zone
         button_filter.value = None
         last_button_state = None
