@@ -60,6 +60,7 @@ ZONE_TOLERANCE = 0.04
 UNKNOWN = "unknown"
 
 STARTING_LIVES = 3
+WIN_SCORE = 10  # reaching this score ends the game as a win
 SHOT_INTERVAL = 0.05
 INVADER_START_INTERVAL = 1.4
 INVADER_MIN_INTERVAL = 0.4
@@ -341,8 +342,8 @@ class Game:
                 self.spawn_interval = max(SPAWN_MIN_INTERVAL, self.spawn_interval * SPEEDUP_PER_HIT)
                 log("hit: column {} at row {}, score={}".format(c + 1, invader, self.score))
             elif shot is not None and shot > TOP:
+                # A miss just clears the shot; the score never goes down.
                 self.shots[c] = None
-                self.score = max(0, self.score - 1)
                 log("miss: column {}, score={}".format(c + 1, self.score))
             if self.invaders[c] is not None and self.invaders[c] < 0:
                 self.invaders[c] = None
@@ -397,15 +398,16 @@ def home():
     return False
 
 
-def game_over(score):
+def game_over(score, lives, won):
     stepper.stop()
-    log("game over: final score={}".format(score))
-    link.send("OVER", score, 0, force=True)
+    state = "WIN" if won else "OVER"
+    log("game {}: final score={}".format("won" if won else "over", score))
+    link.send(state, score, lives, force=True)
     frame = score_frame(score)
     start = time.monotonic()
     while not (time.monotonic() - start > 1.5 and any_button()):
         display.scan(frame)
-        link.send("OVER", score, 0)
+        link.send(state, score, lives)
         time.sleep(SCAN_DELAY)
     while any_button():
         display.scan(BLANK)
@@ -413,7 +415,7 @@ def game_over(score):
     intro()
 
 
-log("boot: Fu Gam v2 starting")
+log("boot: Fu Gam v3 starting")
 for zone, expected in ZONES:
     log("boot: ladder {:<14} expects ratio {:.3f}".format(zone_name(zone), expected))
 _ratios = sorted(expected for _, expected in ZONES)
@@ -481,8 +483,9 @@ while True:
 
     game.update(now)
     link.send("PLAY", game.score, game.lives)
-    if game.lives <= 0:
-        game_over(game.score)
+    if game.lives <= 0 or game.score >= WIN_SCORE:
+        won = game.lives > 0
+        game_over(game.score, max(game.lives, 0), won)
         game.reset()
         last_zone, _ = settle_ladder()
         zone_filter.value = last_zone
