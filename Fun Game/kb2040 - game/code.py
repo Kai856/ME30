@@ -20,11 +20,16 @@ DEBUG_LADDER_STREAM = False
 LADDER_STREAM_INTERVAL = 0.5
 LOOP_RATE_INTERVAL = 5.0
 
-MOTOR_POWER = 0.25
+MOTOR_POWER = 0.5
 MOTOR_PWM_FREQUENCY = 20_000
 REVERSE_MOTOR = False
-STEP_RATE = 120
-HOME_STEP_RATE = 120
+# Constant speed in full steps per second (both coils on, 200 steps = 1 turn).
+# 100 matches the ME 30 example's DELAY = 0.01; 200 matches DELAY = 0.005.
+# The old half-step code at 120 moved at the same speed as 60 here.
+# If the motor buzzes instead of turning, lower STEP_RATE (or raise MOTOR_POWER
+# carefully). stepper_test.py shows the top speed your motor manages.
+STEP_RATE = 200
+HOME_STEP_RATE = 60
 HOME_ON_BOOT = False
 HOME_TIMEOUT = 30.0
 IDLE_RELEASE = 0.25
@@ -173,7 +178,8 @@ def settle_ladder(attempts=50):
 
 
 class Stepper:
-    SEQUENCE = ((1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1))
+    # Full steps with both coils energized (adafruit_motor's DOUBLE style).
+    SEQUENCE = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
     def __init__(self):
         self.pins = [pwmio.PWMOut(p, frequency=MOTOR_PWM_FREQUENCY, duty_cycle=0) for p in STEPPER_PINS]
@@ -181,8 +187,12 @@ class Stepper:
         self.phase = 0
         self.position = 0
         self.direction = 0
-        self.interval = 1.0 / STEP_RATE
-        self.next_step = 0.0
+        self.rate = STEP_RATE
+        # Step timing uses integer nanoseconds: the float time.monotonic() loses
+        # precision after the board has been powered for a while, which makes
+        # steps uneven.
+        self.interval_ns = 1_000_000_000 // STEP_RATE
+        self.next_step_ns = 0
         self.stopped_at = None
         self.energized = False
 
@@ -216,8 +226,9 @@ class Stepper:
             return
         if direction != self.direction:
             self.direction = direction
-            self.interval = 1.0 / rate
-            self.next_step = now
+            self.rate = rate
+            self.interval_ns = 1_000_000_000 // rate
+            self.next_step_ns = time.monotonic_ns()
             self.stopped_at = None
             self._energize(True)
 
@@ -226,16 +237,16 @@ class Stepper:
         return self.direction != 0
 
     def wait_and_step(self, frame):
-        while time.monotonic() < self.next_step:
+        while time.monotonic_ns() < self.next_step_ns:
             display.scan(frame)
         step = -self.direction if REVERSE_MOTOR else self.direction
         self.phase = (self.phase + step) % len(self.SEQUENCE)
         self._apply()
         self.position += self.direction
-        self.next_step += self.interval
-        now = time.monotonic()
-        if self.next_step < now - self.interval:
-            self.next_step = now
+        # If the loop ran late, never fire make-up steps back to back: a burst of
+        # steps faster than the rotor can follow is what makes a stepper stall
+        # and buzz. Late steps just push the schedule back.
+        self.next_step_ns = max(self.next_step_ns + self.interval_ns, time.monotonic_ns() + self.interval_ns // 2)
 
 
 class Display:
@@ -488,6 +499,7 @@ while True:
 
     loop_count += 1
     if now - last_rate >= LOOP_RATE_INTERVAL:
-        log("perf: {:.0f} loops/s".format(loop_count / (now - last_rate)))
+        log("perf: {:.0f} loops/s, motor target {:.0f} steps/s".format(
+            loop_count / (now - last_rate), stepper.rate if stepper.moving else 0))
         loop_count = 0
         last_rate = now
