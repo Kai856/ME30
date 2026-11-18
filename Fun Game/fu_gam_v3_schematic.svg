@@ -1,0 +1,749 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1800' height='1300' viewBox='0 0 1800 1300'>
+<rect width='1800' height='1300' fill='#ffffff'/>
+<text x='24' y='36' font-size='22' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>Fu Gam v3 — full circuit schematic</text>
+<text x='24' y='58' font-size='12' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>Blue flags are net labels: every flag with the same name is the same wire. All GND symbols are one common ground.</text>
+<rect x='20' y='75' width='520' height='300' rx='8' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<text x='32' y='97' font-size='15' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>1. Power</text>
+<rect x='50' y='130' width='120' height='60' rx='4' fill='#fff' stroke='#222' stroke-width='1.6'/>
+<text x='110' y='157' font-size='12' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>12 V wall</text>
+<text x='110' y='174' font-size='12' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>adapter</text>
+<line x1='170' y1='160' x2='230' y2='160' stroke='#222' stroke-width='1.4'/>
+<rect x='252' y='110' width='150' height='132' rx='4' fill='#fff' stroke='#222' stroke-width='1.6'/>
+<text x='327.0' y='132' font-size='13' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>Power PCB (Proj. 1)</text>
+<line x1='230' y1='154' x2='252' y2='154' stroke='#222' stroke-width='1.4'/>
+<text x='258' y='158' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>12V IN</text>
+<line x1='230' y1='178' x2='252' y2='178' stroke='#222' stroke-width='1.4'/>
+<text x='258' y='182' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND IN</text>
+<line x1='402' y1='154' x2='424' y2='154' stroke='#222' stroke-width='1.4'/>
+<text x='396' y='158' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+12V</text>
+<line x1='402' y1='178' x2='424' y2='178' stroke='#222' stroke-width='1.4'/>
+<text x='396' y='182' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+5V</text>
+<line x1='402' y1='202' x2='424' y2='202' stroke='#222' stroke-width='1.4'/>
+<text x='396' y='206' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+3.3V</text>
+<line x1='402' y1='226' x2='424' y2='226' stroke='#222' stroke-width='1.4'/>
+<text x='396' y='230' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND</text>
+<line x1='170' y1='178' x2='230' y2='178' stroke='#222' stroke-width='1.4'/>
+<line x1='230' y1='160' x2='230' y2='154' stroke='#222' stroke-width='1.4'/>
+<line x1='230' y1='178' x2='230' y2='178' stroke='#222' stroke-width='1.4'/>
+<polyline points='424,154 432,145 472.8,145 472.8,163 432,163 424,154' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='438' y='158' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+12V</text>
+<polyline points='424,178 432,169 465.6,169 465.6,187 432,187 424,178' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='438' y='182' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+5V</text>
+<text x='430' y='206' font-size='10' text-anchor='start' font-weight='normal' fill='#888' font-family='Helvetica, Arial, sans-serif'>(unused)</text>
+<line x1='424' y1='226' x2='424' y2='234' stroke='#222' stroke-width='1.4'/>
+<line x1='414' y1='234' x2='434' y2='234' stroke='#222' stroke-width='1.4'/>
+<line x1='418' y1='239' x2='430' y2='239' stroke='#222' stroke-width='1.4'/>
+<line x1='422' y1='244' x2='426' y2='244' stroke='#222' stroke-width='1.4'/>
+<text x='40' y='290' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+12V → L298N motor supply only.</text>
+<text x='40' y='310' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+5V → both KB2040 RAW pins. The OLED runs from KB2040 #2 3V.</text>
+<text x='40' y='330' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>Every GND (PCB, both KB2040s, L298N, OLED, ladder, buttons,</text>
+<text x='40' y='348' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>transistor emitters) connects together.</text>
+<rect x='560' y='75' width='560' height='610' rx='8' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<text x='572' y='97' font-size='15' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>2. Main KB2040 (game)</text>
+<rect x='760' y='115' width='170' height='516' rx='4' fill='#fff' stroke='#222' stroke-width='1.6'/>
+<text x='845.0' y='137' font-size='13' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>KB2040 #1</text>
+<line x1='738' y1='159' x2='760' y2='159' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='163' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D0 (TX)</text>
+<line x1='738' y1='199' x2='760' y2='199' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='203' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D1 (RX)</text>
+<line x1='738' y1='239' x2='760' y2='239' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='243' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D2</text>
+<line x1='738' y1='279' x2='760' y2='279' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='283' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D3</text>
+<line x1='738' y1='319' x2='760' y2='319' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='323' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D4</text>
+<line x1='738' y1='359' x2='760' y2='359' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='363' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D5</text>
+<line x1='738' y1='399' x2='760' y2='399' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='403' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D6</text>
+<line x1='738' y1='439' x2='760' y2='439' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='443' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D7</text>
+<line x1='738' y1='479' x2='760' y2='479' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='483' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D8</text>
+<line x1='738' y1='519' x2='760' y2='519' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='523' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D9</text>
+<line x1='738' y1='559' x2='760' y2='559' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='563' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D10</text>
+<line x1='738' y1='599' x2='760' y2='599' stroke='#222' stroke-width='1.4'/>
+<text x='766' y='603' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND</text>
+<line x1='930' y1='159' x2='952' y2='159' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='163' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>RAW</text>
+<line x1='930' y1='199' x2='952' y2='199' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='203' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>3V</text>
+<line x1='930' y1='239' x2='952' y2='239' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='243' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>A0</text>
+<line x1='930' y1='279' x2='952' y2='279' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='283' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>A1</text>
+<line x1='930' y1='319' x2='952' y2='319' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='323' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>A2</text>
+<line x1='930' y1='359' x2='952' y2='359' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='363' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>A3</text>
+<line x1='930' y1='399' x2='952' y2='399' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='403' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>CLK</text>
+<line x1='930' y1='439' x2='952' y2='439' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='443' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>MOSI</text>
+<line x1='930' y1='479' x2='952' y2='479' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='483' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>MISO</text>
+<line x1='930' y1='519' x2='952' y2='519' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='523' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>SDA (QT)</text>
+<line x1='930' y1='559' x2='952' y2='559' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='563' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>SCL (QT)</text>
+<line x1='930' y1='599' x2='952' y2='599' stroke='#222' stroke-width='1.4'/>
+<text x='924' y='603' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND </text>
+<polyline points='738,159 730,150 660.4,150 660.4,168 730,168 738,159' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='163' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN1</text>
+<polyline points='738,199 730,190 660.4,190 660.4,208 730,208 738,199' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='203' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN2</text>
+<polyline points='738,239 730,230 689.2,230 689.2,248 730,248 738,239' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='243' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW0</text>
+<polyline points='738,279 730,270 689.2,270 689.2,288 730,288 738,279' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='283' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW1</text>
+<polyline points='738,319 730,310 689.2,310 689.2,328 730,328 738,319' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='323' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW2</text>
+<polyline points='738,359 730,350 689.2,350 689.2,368 730,368 738,359' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='363' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW3</text>
+<polyline points='738,399 730,390 689.2,390 689.2,408 730,408 738,399' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='403' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW4</text>
+<polyline points='738,439 730,430 689.2,430 689.2,448 730,448 738,439' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='443' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW5</text>
+<polyline points='738,479 730,470 689.2,470 689.2,488 730,488 738,479' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='483' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW6</text>
+<polyline points='738,519 730,510 689.2,510 689.2,528 730,528 738,519' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='523' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW7</text>
+<polyline points='738,559 730,550 674.8,550 674.8,568 730,568 738,559' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='724' y='563' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>COL1_B</text>
+<line x1='738' y1='599' x2='738' y2='607' stroke='#222' stroke-width='1.4'/>
+<line x1='728' y1='607' x2='748' y2='607' stroke='#222' stroke-width='1.4'/>
+<line x1='732' y1='612' x2='744' y2='612' stroke='#222' stroke-width='1.4'/>
+<line x1='736' y1='617' x2='740' y2='617' stroke='#222' stroke-width='1.4'/>
+<polyline points='952,159 960,150 993.6,150 993.6,168 960,168 952,159' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='163' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+5V</text>
+<polyline points='952,199 960,190 1036.8,190 1036.8,208 960,208 952,199' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='203' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+3V3_MAIN</text>
+<polyline points='952,239 960,230 1015.2,230 1015.2,248 960,248 952,239' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='243' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>LADDER</text>
+<polyline points='952,279 960,270 1022.4,270 1022.4,288 960,288 952,279' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='283' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>BUTTONS</text>
+<polyline points='952,319 960,310 1022.4,310 1022.4,328 960,328 952,319' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='323' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>UART_TX</text>
+<polyline points='952,359 960,350 1029.6,350 1029.6,368 960,368 952,359' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='363' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN4</text>
+<polyline points='952,399 960,390 1029.6,390 1029.6,408 960,408 952,399' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='403' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN3</text>
+<polyline points='952,439 960,430 1015.2,430 1015.2,448 960,448 952,439' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='443' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>COL2_B</text>
+<polyline points='952,479 960,470 1015.2,470 1015.2,488 960,488 952,479' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='966' y='483' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>COL3_B</text>
+<text x='958' y='523' font-size='10' text-anchor='start' font-weight='normal' fill='#888' font-family='Helvetica, Arial, sans-serif'>unused</text>
+<text x='958' y='563' font-size='10' text-anchor='start' font-weight='normal' fill='#888' font-family='Helvetica, Arial, sans-serif'>unused</text>
+<line x1='952' y1='599' x2='952' y2='607' stroke='#222' stroke-width='1.4'/>
+<line x1='942' y1='607' x2='962' y2='607' stroke='#222' stroke-width='1.4'/>
+<line x1='946' y1='612' x2='958' y2='612' stroke='#222' stroke-width='1.4'/>
+<line x1='950' y1='617' x2='954' y2='617' stroke='#222' stroke-width='1.4'/>
+<text x='580' y='650' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>A2 doubles as the UART transmit pin (GPIO28, UART0 TX).</text>
+<text x='580' y='668' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>D0, D1, CLK, A3 drive the L298N inputs with PWM for current limiting.</text>
+<rect x='1140' y='75' width='640' height='610' rx='8' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<text x='1152' y='97' font-size='15' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>3. Stepper driver (L298N / HW-095A) + NEMA 17</text>
+<rect x='1360' y='115' width='170' height='316' rx='4' fill='#fff' stroke='#222' stroke-width='1.6'/>
+<text x='1445.0' y='137' font-size='13' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>L298N</text>
+<line x1='1338' y1='159' x2='1360' y2='159' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='163' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>IN1</text>
+<line x1='1338' y1='199' x2='1360' y2='199' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='203' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>IN2</text>
+<line x1='1338' y1='239' x2='1360' y2='239' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='243' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>IN3</text>
+<line x1='1338' y1='279' x2='1360' y2='279' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='283' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>IN4</text>
+<line x1='1338' y1='319' x2='1360' y2='319' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='323' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>ENA</text>
+<line x1='1338' y1='359' x2='1360' y2='359' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='363' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>ENB</text>
+<line x1='1338' y1='399' x2='1360' y2='399' stroke='#222' stroke-width='1.4'/>
+<text x='1366' y='403' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND</text>
+<line x1='1530' y1='159' x2='1552' y2='159' stroke='#222' stroke-width='1.4'/>
+<text x='1524' y='163' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+12V</text>
+<line x1='1530' y1='199' x2='1552' y2='199' stroke='#222' stroke-width='1.4'/>
+<text x='1524' y='203' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>OUT1</text>
+<line x1='1530' y1='239' x2='1552' y2='239' stroke='#222' stroke-width='1.4'/>
+<text x='1524' y='243' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>OUT2</text>
+<line x1='1530' y1='279' x2='1552' y2='279' stroke='#222' stroke-width='1.4'/>
+<text x='1524' y='283' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>OUT3</text>
+<line x1='1530' y1='319' x2='1552' y2='319' stroke='#222' stroke-width='1.4'/>
+<text x='1524' y='323' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>OUT4</text>
+<line x1='1530' y1='359' x2='1552' y2='359' stroke='#222' stroke-width='1.4'/>
+<text x='1524' y='363' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>+5V</text>
+<polyline points='1338,159 1330,150 1260.4,150 1260.4,168 1330,168 1338,159' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1324' y='163' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN1</text>
+<polyline points='1338,199 1330,190 1260.4,190 1260.4,208 1330,208 1338,199' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1324' y='203' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN2</text>
+<polyline points='1338,239 1330,230 1260.4,230 1260.4,248 1330,248 1338,239' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1324' y='243' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN3</text>
+<polyline points='1338,279 1330,270 1260.4,270 1260.4,288 1330,288 1338,279' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1324' y='283' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN4</text>
+<text x='1334' y='313' font-size='10' text-anchor='end' font-weight='normal' fill='#a65d00' font-family='Helvetica, Arial, sans-serif'>jumper ON</text>
+<text x='1334' y='353' font-size='10' text-anchor='end' font-weight='normal' fill='#a65d00' font-family='Helvetica, Arial, sans-serif'>jumper ON</text>
+<text x='1170' y='440' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>IN pulldowns (keep coils off while the KB2040 boots):</text>
+<polyline points='1190,466 1198,457 1267.6,457 1267.6,475 1198,475 1190,466' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1204' y='470' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN1</text>
+<circle cx='1190' cy='466' r='3' fill='#222'/>
+<line x1='1190' y1='466' x2='1190' y2='473.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1184' y='473.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1190' y1='509.0' x2='1190' y2='516' stroke='#222' stroke-width='1.4'/>
+<text x='1180' y='495.0' font-size='10' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='1190' y1='516' x2='1190' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1180' y1='524' x2='1200' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1184' y1='529' x2='1196' y2='529' stroke='#222' stroke-width='1.4'/>
+<line x1='1188' y1='534' x2='1192' y2='534' stroke='#222' stroke-width='1.4'/>
+<polyline points='1300,466 1308,457 1377.6,457 1377.6,475 1308,475 1300,466' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1314' y='470' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN2</text>
+<circle cx='1300' cy='466' r='3' fill='#222'/>
+<line x1='1300' y1='466' x2='1300' y2='473.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1294' y='473.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1300' y1='509.0' x2='1300' y2='516' stroke='#222' stroke-width='1.4'/>
+<text x='1290' y='495.0' font-size='10' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='1300' y1='516' x2='1300' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1290' y1='524' x2='1310' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1294' y1='529' x2='1306' y2='529' stroke='#222' stroke-width='1.4'/>
+<line x1='1298' y1='534' x2='1302' y2='534' stroke='#222' stroke-width='1.4'/>
+<polyline points='1410,466 1418,457 1487.6,457 1487.6,475 1418,475 1410,466' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1424' y='470' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN3</text>
+<circle cx='1410' cy='466' r='3' fill='#222'/>
+<line x1='1410' y1='466' x2='1410' y2='473.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1404' y='473.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1410' y1='509.0' x2='1410' y2='516' stroke='#222' stroke-width='1.4'/>
+<text x='1400' y='495.0' font-size='10' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='1410' y1='516' x2='1410' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1400' y1='524' x2='1420' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1404' y1='529' x2='1416' y2='529' stroke='#222' stroke-width='1.4'/>
+<line x1='1408' y1='534' x2='1412' y2='534' stroke='#222' stroke-width='1.4'/>
+<polyline points='1520,466 1528,457 1597.6,457 1597.6,475 1528,475 1520,466' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1534' y='470' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>STEP_IN4</text>
+<circle cx='1520' cy='466' r='3' fill='#222'/>
+<line x1='1520' y1='466' x2='1520' y2='473.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1514' y='473.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1520' y1='509.0' x2='1520' y2='516' stroke='#222' stroke-width='1.4'/>
+<text x='1510' y='495.0' font-size='10' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='1520' y1='516' x2='1520' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1510' y1='524' x2='1530' y2='524' stroke='#222' stroke-width='1.4'/>
+<line x1='1514' y1='529' x2='1526' y2='529' stroke='#222' stroke-width='1.4'/>
+<line x1='1518' y1='534' x2='1522' y2='534' stroke='#222' stroke-width='1.4'/>
+<line x1='1338' y1='399' x2='1338' y2='407' stroke='#222' stroke-width='1.4'/>
+<line x1='1328' y1='407' x2='1348' y2='407' stroke='#222' stroke-width='1.4'/>
+<line x1='1332' y1='412' x2='1344' y2='412' stroke='#222' stroke-width='1.4'/>
+<line x1='1336' y1='417' x2='1340' y2='417' stroke='#222' stroke-width='1.4'/>
+<polyline points='1552,159 1560,150 1600.8,150 1600.8,168 1560,168 1552,159' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1566' y='163' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+12V</text>
+<text x='1558' y='363' font-size='10' text-anchor='start' font-weight='normal' fill='#888' font-family='Helvetica, Arial, sans-serif'>NC</text>
+<line x1='1552' y1='199' x2='1650' y2='199' stroke='#222' stroke-width='1.4'/>
+<line x1='1552' y1='239' x2='1650' y2='239' stroke='#222' stroke-width='1.4'/>
+<path d='M 1650 199 L 1650 207 a 3.0 3.0 0 0 1 0 6.0 a 3.0 3.0 0 0 1 0 6.0 a 3.0 3.0 0 0 1 0 6.0 a 3.0 3.0 0 0 1 0 6.0 L 1650 239' fill='none' stroke='#222' stroke-width='1.6'/>
+<circle cx='1650' cy='199' r='3' fill='#222'/>
+<circle cx='1650' cy='239' r='3' fill='#222'/>
+<text x='1668' y='223.0' font-size='12' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>Coil A</text>
+<line x1='1552' y1='279' x2='1650' y2='279' stroke='#222' stroke-width='1.4'/>
+<line x1='1552' y1='319' x2='1650' y2='319' stroke='#222' stroke-width='1.4'/>
+<path d='M 1650 279 L 1650 287 a 3.0 3.0 0 0 1 0 6.0 a 3.0 3.0 0 0 1 0 6.0 a 3.0 3.0 0 0 1 0 6.0 a 3.0 3.0 0 0 1 0 6.0 L 1650 319' fill='none' stroke='#222' stroke-width='1.6'/>
+<circle cx='1650' cy='279' r='3' fill='#222'/>
+<circle cx='1650' cy='319' r='3' fill='#222'/>
+<text x='1668' y='303.0' font-size='12' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>Coil B</text>
+<rect x='1620' y='170' width='145' height='175' rx='6' fill='none' stroke='#666' stroke-width='1' stroke-dasharray='5 4'/>
+<text x='1692' y='362' font-size='12' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>NEMA 17 stepper</text>
+<text x='1692' y='380' font-size='10' text-anchor='middle' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>bipolar, 4 leads</text>
+<text x='1160' y='560' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>ENA, ENB and 5V-EN jumpers all stay ON. Current is limited by</text>
+<text x='1160' y='578' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>PWM on IN1–IN4 (set MOTOR_POWER in code.py).</text>
+<text x='1160' y='600' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>Coil A = the two leads with low resistance between them → OUT1/OUT2.</text>
+<text x='1160' y='618' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>Coil B = the other pair → OUT3/OUT4.</text>
+<text x='1160' y='646' font-size='11' text-anchor='start' font-weight='bold' fill='#a40000' font-family='Helvetica, Arial, sans-serif'>⚠ Measure coil resistance first: current ≈ MOTOR_POWER × 10 V ÷ R.</text>
+<text x='1160' y='664' font-size='11' text-anchor='start' font-weight='normal' fill='#a40000' font-family='Helvetica, Arial, sans-serif'>Keep it ≤ the motor's rated current and ≤ 1.5 A for the L298N.</text>
+<rect x='20' y='705' width='720' height='575' rx='8' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<text x='32' y='727' font-size='15' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>4. LED matrix (3 columns × 8 rows)</text>
+<polyline points='120,1124 112,1115 71.2,1115 71.2,1133 112,1133 120,1124' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='1128' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW0</text>
+<line x1='120' y1='1124' x2='147.0' y2='1124' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='1118' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='1124' x2='210' y2='1124' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='1114' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='1124' x2='655' y2='1124' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='1124' r='3' fill='#222'/>
+<line x1='275' y1='1124' x2='275' y2='1136' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,1136 282,1136 275,1148 268,1136' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='1148' x2='282' y2='1148' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='1148' x2='275' y2='1154' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='1154' x2='300' y2='1154' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='1154' r='3' fill='#222'/>
+<circle cx='465' cy='1124' r='3' fill='#222'/>
+<line x1='465' y1='1124' x2='465' y2='1136' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,1136 472,1136 465,1148 458,1136' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='1148' x2='472' y2='1148' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='1148' x2='465' y2='1154' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='1154' x2='490' y2='1154' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='1154' r='3' fill='#222'/>
+<circle cx='655' cy='1124' r='3' fill='#222'/>
+<line x1='655' y1='1124' x2='655' y2='1136' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,1136 662,1136 655,1148 648,1136' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='1148' x2='662' y2='1148' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='1148' x2='655' y2='1154' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='1154' x2='680' y2='1154' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='1154' r='3' fill='#222'/>
+<polyline points='120,1072 112,1063 71.2,1063 71.2,1081 112,1081 120,1072' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='1076' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW1</text>
+<line x1='120' y1='1072' x2='147.0' y2='1072' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='1066' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='1072' x2='210' y2='1072' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='1062' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='1072' x2='655' y2='1072' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='1072' r='3' fill='#222'/>
+<line x1='275' y1='1072' x2='275' y2='1084' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,1084 282,1084 275,1096 268,1084' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='1096' x2='282' y2='1096' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='1096' x2='275' y2='1102' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='1102' x2='300' y2='1102' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='1102' r='3' fill='#222'/>
+<circle cx='465' cy='1072' r='3' fill='#222'/>
+<line x1='465' y1='1072' x2='465' y2='1084' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,1084 472,1084 465,1096 458,1084' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='1096' x2='472' y2='1096' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='1096' x2='465' y2='1102' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='1102' x2='490' y2='1102' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='1102' r='3' fill='#222'/>
+<circle cx='655' cy='1072' r='3' fill='#222'/>
+<line x1='655' y1='1072' x2='655' y2='1084' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,1084 662,1084 655,1096 648,1084' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='1096' x2='662' y2='1096' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='1096' x2='655' y2='1102' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='1102' x2='680' y2='1102' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='1102' r='3' fill='#222'/>
+<polyline points='120,1020 112,1011 71.2,1011 71.2,1029 112,1029 120,1020' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='1024' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW2</text>
+<line x1='120' y1='1020' x2='147.0' y2='1020' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='1014' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='1020' x2='210' y2='1020' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='1010' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='1020' x2='655' y2='1020' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='1020' r='3' fill='#222'/>
+<line x1='275' y1='1020' x2='275' y2='1032' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,1032 282,1032 275,1044 268,1032' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='1044' x2='282' y2='1044' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='1044' x2='275' y2='1050' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='1050' x2='300' y2='1050' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='1050' r='3' fill='#222'/>
+<circle cx='465' cy='1020' r='3' fill='#222'/>
+<line x1='465' y1='1020' x2='465' y2='1032' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,1032 472,1032 465,1044 458,1032' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='1044' x2='472' y2='1044' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='1044' x2='465' y2='1050' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='1050' x2='490' y2='1050' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='1050' r='3' fill='#222'/>
+<circle cx='655' cy='1020' r='3' fill='#222'/>
+<line x1='655' y1='1020' x2='655' y2='1032' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,1032 662,1032 655,1044 648,1032' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='1044' x2='662' y2='1044' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='1044' x2='655' y2='1050' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='1050' x2='680' y2='1050' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='1050' r='3' fill='#222'/>
+<polyline points='120,968 112,959 71.2,959 71.2,977 112,977 120,968' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='972' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW3</text>
+<line x1='120' y1='968' x2='147.0' y2='968' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='962' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='968' x2='210' y2='968' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='958' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='968' x2='655' y2='968' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='968' r='3' fill='#222'/>
+<line x1='275' y1='968' x2='275' y2='980' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,980 282,980 275,992 268,980' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='992' x2='282' y2='992' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='992' x2='275' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='998' x2='300' y2='998' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='998' r='3' fill='#222'/>
+<circle cx='465' cy='968' r='3' fill='#222'/>
+<line x1='465' y1='968' x2='465' y2='980' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,980 472,980 465,992 458,980' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='992' x2='472' y2='992' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='992' x2='465' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='998' x2='490' y2='998' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='998' r='3' fill='#222'/>
+<circle cx='655' cy='968' r='3' fill='#222'/>
+<line x1='655' y1='968' x2='655' y2='980' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,980 662,980 655,992 648,980' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='992' x2='662' y2='992' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='992' x2='655' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='998' x2='680' y2='998' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='998' r='3' fill='#222'/>
+<polyline points='120,916 112,907 71.2,907 71.2,925 112,925 120,916' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='920' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW4</text>
+<line x1='120' y1='916' x2='147.0' y2='916' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='910' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='916' x2='210' y2='916' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='906' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='916' x2='655' y2='916' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='916' r='3' fill='#222'/>
+<line x1='275' y1='916' x2='275' y2='928' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,928 282,928 275,940 268,928' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='940' x2='282' y2='940' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='940' x2='275' y2='946' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='946' x2='300' y2='946' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='946' r='3' fill='#222'/>
+<circle cx='465' cy='916' r='3' fill='#222'/>
+<line x1='465' y1='916' x2='465' y2='928' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,928 472,928 465,940 458,928' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='940' x2='472' y2='940' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='940' x2='465' y2='946' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='946' x2='490' y2='946' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='946' r='3' fill='#222'/>
+<circle cx='655' cy='916' r='3' fill='#222'/>
+<line x1='655' y1='916' x2='655' y2='928' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,928 662,928 655,940 648,928' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='940' x2='662' y2='940' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='940' x2='655' y2='946' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='946' x2='680' y2='946' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='946' r='3' fill='#222'/>
+<polyline points='120,864 112,855 71.2,855 71.2,873 112,873 120,864' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='868' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW5</text>
+<line x1='120' y1='864' x2='147.0' y2='864' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='858' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='864' x2='210' y2='864' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='854' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='864' x2='655' y2='864' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='864' r='3' fill='#222'/>
+<line x1='275' y1='864' x2='275' y2='876' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,876 282,876 275,888 268,876' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='888' x2='282' y2='888' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='888' x2='275' y2='894' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='894' x2='300' y2='894' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='894' r='3' fill='#222'/>
+<circle cx='465' cy='864' r='3' fill='#222'/>
+<line x1='465' y1='864' x2='465' y2='876' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,876 472,876 465,888 458,876' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='888' x2='472' y2='888' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='888' x2='465' y2='894' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='894' x2='490' y2='894' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='894' r='3' fill='#222'/>
+<circle cx='655' cy='864' r='3' fill='#222'/>
+<line x1='655' y1='864' x2='655' y2='876' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,876 662,876 655,888 648,876' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='888' x2='662' y2='888' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='888' x2='655' y2='894' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='894' x2='680' y2='894' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='894' r='3' fill='#222'/>
+<polyline points='120,812 112,803 71.2,803 71.2,821 112,821 120,812' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='816' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW6</text>
+<line x1='120' y1='812' x2='147.0' y2='812' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='806' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='812' x2='210' y2='812' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='802' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='812' x2='655' y2='812' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='812' r='3' fill='#222'/>
+<line x1='275' y1='812' x2='275' y2='824' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,824 282,824 275,836 268,824' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='836' x2='282' y2='836' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='836' x2='275' y2='842' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='842' x2='300' y2='842' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='842' r='3' fill='#222'/>
+<circle cx='465' cy='812' r='3' fill='#222'/>
+<line x1='465' y1='812' x2='465' y2='824' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,824 472,824 465,836 458,824' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='836' x2='472' y2='836' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='836' x2='465' y2='842' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='842' x2='490' y2='842' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='842' r='3' fill='#222'/>
+<circle cx='655' cy='812' r='3' fill='#222'/>
+<line x1='655' y1='812' x2='655' y2='824' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,824 662,824 655,836 648,824' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='836' x2='662' y2='836' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='836' x2='655' y2='842' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='842' x2='680' y2='842' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='842' r='3' fill='#222'/>
+<polyline points='120,760 112,751 71.2,751 71.2,769 112,769 120,760' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='106' y='764' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>ROW7</text>
+<line x1='120' y1='760' x2='147.0' y2='760' stroke='#222' stroke-width='1.4'/>
+<rect x='147.0' y='754' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='183.0' y1='760' x2='210' y2='760' stroke='#222' stroke-width='1.4'/>
+<text x='165.0' y='750' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>220Ω</text>
+<line x1='210' y1='760' x2='655' y2='760' stroke='#222' stroke-width='1.4'/>
+<circle cx='275' cy='760' r='3' fill='#222'/>
+<line x1='275' y1='760' x2='275' y2='772' stroke='#222' stroke-width='1.4'/>
+<polyline points='268,772 282,772 275,784 268,772' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='268' y1='784' x2='282' y2='784' stroke='#922' stroke-width='1.6'/>
+<line x1='275' y1='784' x2='275' y2='790' stroke='#222' stroke-width='1.4'/>
+<line x1='275' y1='790' x2='300' y2='790' stroke='#222' stroke-width='1.4'/>
+<circle cx='300' cy='790' r='3' fill='#222'/>
+<circle cx='465' cy='760' r='3' fill='#222'/>
+<line x1='465' y1='760' x2='465' y2='772' stroke='#222' stroke-width='1.4'/>
+<polyline points='458,772 472,772 465,784 458,772' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='458' y1='784' x2='472' y2='784' stroke='#922' stroke-width='1.6'/>
+<line x1='465' y1='784' x2='465' y2='790' stroke='#222' stroke-width='1.4'/>
+<line x1='465' y1='790' x2='490' y2='790' stroke='#222' stroke-width='1.4'/>
+<circle cx='490' cy='790' r='3' fill='#222'/>
+<circle cx='655' cy='760' r='3' fill='#222'/>
+<line x1='655' y1='760' x2='655' y2='772' stroke='#222' stroke-width='1.4'/>
+<polyline points='648,772 662,772 655,784 648,772' fill='#f5b7b1' stroke='#922' stroke-width='1'/>
+<line x1='648' y1='784' x2='662' y2='784' stroke='#922' stroke-width='1.6'/>
+<line x1='655' y1='784' x2='655' y2='790' stroke='#222' stroke-width='1.4'/>
+<line x1='655' y1='790' x2='680' y2='790' stroke='#222' stroke-width='1.4'/>
+<circle cx='680' cy='790' r='3' fill='#222'/>
+<line x1='300' y1='790' x2='300' y2='1180' stroke='#222' stroke-width='1.4'/>
+<text x='306' y='742' font-size='10' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>col 1 bus</text>
+<circle cx='294' cy='1204' r='16' fill='none' stroke='#222' stroke-width='1.2'/>
+<line x1='288' y1='1194' x2='288' y2='1214' stroke='#222' stroke-width='2'/>
+<line x1='288' y1='1200' x2='300' y2='1190' stroke='#222' stroke-width='1.4'/>
+<line x1='300' y1='1190' x2='300' y2='1180' stroke='#222' stroke-width='1.4'/>
+<line x1='288' y1='1208' x2='300' y2='1218' stroke='#222' stroke-width='1.4'/>
+<polyline points='295,1217 300,1218 298,1213' fill='#222' stroke='#222' stroke-width='1'/>
+<line x1='300' y1='1218' x2='300' y2='1230' stroke='#222' stroke-width='1.4'/>
+<line x1='272' y1='1204' x2='288' y2='1204' stroke='#222' stroke-width='1.4'/>
+<line x1='300' y1='1180' x2='300' y2='1180' stroke='#222' stroke-width='1.4'/>
+<line x1='215' y1='1204' x2='225.5' y2='1204' stroke='#222' stroke-width='1.4'/>
+<rect x='225.5' y='1198' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='261.5' y1='1204' x2='272' y2='1204' stroke='#222' stroke-width='1.4'/>
+<text x='243.5' y='1194' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>1k</text>
+<polyline points='215,1204 207,1195 151.8,1195 151.8,1213 207,1213 215,1204' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='201' y='1208' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>COL1_B</text>
+<line x1='300' y1='1230' x2='300' y2='1238' stroke='#222' stroke-width='1.4'/>
+<line x1='290' y1='1238' x2='310' y2='1238' stroke='#222' stroke-width='1.4'/>
+<line x1='294' y1='1243' x2='306' y2='1243' stroke='#222' stroke-width='1.4'/>
+<line x1='298' y1='1248' x2='302' y2='1248' stroke='#222' stroke-width='1.4'/>
+<line x1='490' y1='790' x2='490' y2='1180' stroke='#222' stroke-width='1.4'/>
+<text x='496' y='742' font-size='10' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>col 2 bus</text>
+<circle cx='484' cy='1204' r='16' fill='none' stroke='#222' stroke-width='1.2'/>
+<line x1='478' y1='1194' x2='478' y2='1214' stroke='#222' stroke-width='2'/>
+<line x1='478' y1='1200' x2='490' y2='1190' stroke='#222' stroke-width='1.4'/>
+<line x1='490' y1='1190' x2='490' y2='1180' stroke='#222' stroke-width='1.4'/>
+<line x1='478' y1='1208' x2='490' y2='1218' stroke='#222' stroke-width='1.4'/>
+<polyline points='485,1217 490,1218 488,1213' fill='#222' stroke='#222' stroke-width='1'/>
+<line x1='490' y1='1218' x2='490' y2='1230' stroke='#222' stroke-width='1.4'/>
+<line x1='462' y1='1204' x2='478' y2='1204' stroke='#222' stroke-width='1.4'/>
+<line x1='490' y1='1180' x2='490' y2='1180' stroke='#222' stroke-width='1.4'/>
+<line x1='405' y1='1204' x2='415.5' y2='1204' stroke='#222' stroke-width='1.4'/>
+<rect x='415.5' y='1198' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='451.5' y1='1204' x2='462' y2='1204' stroke='#222' stroke-width='1.4'/>
+<text x='433.5' y='1194' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>1k</text>
+<polyline points='405,1204 397,1195 341.8,1195 341.8,1213 397,1213 405,1204' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='391' y='1208' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>COL2_B</text>
+<line x1='490' y1='1230' x2='490' y2='1238' stroke='#222' stroke-width='1.4'/>
+<line x1='480' y1='1238' x2='500' y2='1238' stroke='#222' stroke-width='1.4'/>
+<line x1='484' y1='1243' x2='496' y2='1243' stroke='#222' stroke-width='1.4'/>
+<line x1='488' y1='1248' x2='492' y2='1248' stroke='#222' stroke-width='1.4'/>
+<line x1='680' y1='790' x2='680' y2='1180' stroke='#222' stroke-width='1.4'/>
+<text x='686' y='742' font-size='10' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>col 3 bus</text>
+<circle cx='674' cy='1204' r='16' fill='none' stroke='#222' stroke-width='1.2'/>
+<line x1='668' y1='1194' x2='668' y2='1214' stroke='#222' stroke-width='2'/>
+<line x1='668' y1='1200' x2='680' y2='1190' stroke='#222' stroke-width='1.4'/>
+<line x1='680' y1='1190' x2='680' y2='1180' stroke='#222' stroke-width='1.4'/>
+<line x1='668' y1='1208' x2='680' y2='1218' stroke='#222' stroke-width='1.4'/>
+<polyline points='675,1217 680,1218 678,1213' fill='#222' stroke='#222' stroke-width='1'/>
+<line x1='680' y1='1218' x2='680' y2='1230' stroke='#222' stroke-width='1.4'/>
+<line x1='652' y1='1204' x2='668' y2='1204' stroke='#222' stroke-width='1.4'/>
+<line x1='680' y1='1180' x2='680' y2='1180' stroke='#222' stroke-width='1.4'/>
+<line x1='595' y1='1204' x2='605.5' y2='1204' stroke='#222' stroke-width='1.4'/>
+<rect x='605.5' y='1198' width='36' height='12' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='641.5' y1='1204' x2='652' y2='1204' stroke='#222' stroke-width='1.4'/>
+<text x='623.5' y='1194' font-size='10' text-anchor='middle' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>1k</text>
+<polyline points='595,1204 587,1195 531.8,1195 531.8,1213 587,1213 595,1204' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='581' y='1208' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>COL3_B</text>
+<line x1='680' y1='1230' x2='680' y2='1238' stroke='#222' stroke-width='1.4'/>
+<line x1='670' y1='1238' x2='690' y2='1238' stroke='#222' stroke-width='1.4'/>
+<line x1='674' y1='1243' x2='686' y2='1243' stroke='#222' stroke-width='1.4'/>
+<line x1='678' y1='1248' x2='682' y2='1248' stroke='#222' stroke-width='1.4'/>
+<text x='40' y='1262' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>One 220Ω per ROW (shared by all columns). Each column's cathode bus goes ONLY to its own 2N3904 collector.</text>
+<rect x='760' y='705' width='560' height='575' rx='8' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<text x='772' y='727' font-size='15' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>5. Position ladder (carriage contact pads) + buttons</text>
+<polyline points='830,760 838,751 914.8,751 914.8,769 838,769 830,760' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='844' y='764' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+3V3_MAIN</text>
+<line x1='830' y1='760' x2='830' y2='760' stroke='#222' stroke-width='1.4'/>
+<line x1='830' y1='760' x2='830' y2='782.0' stroke='#222' stroke-width='1.4'/>
+<rect x='824' y='782.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='830' y1='818.0' x2='830' y2='840' stroke='#222' stroke-width='1.4'/>
+<text x='840' y='804.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='830' y1='840' x2='1230' y2='840' stroke='#222' stroke-width='1.4'/>
+<circle cx='830' cy='840' r='3' fill='#222'/>
+<polyline points='830,870 838,861 893.2,861 893.2,879 838,879 830,870' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='844' y='874' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>LADDER</text>
+<line x1='830' y1='840' x2='830' y2='870' stroke='#222' stroke-width='1.4'/>
+<circle cx='960' cy='840' r='3' fill='#222'/>
+<line x1='960' y1='840' x2='960' y2='866.0' stroke='#222' stroke-width='1.4'/>
+<line x1='950' y1='866.0' x2='970' y2='866.0' stroke='#222' stroke-width='2'/>
+<line x1='950' y1='874.0' x2='970' y2='874.0' stroke='#222' stroke-width='2'/>
+<line x1='960' y1='874.0' x2='960' y2='900' stroke='#222' stroke-width='1.4'/>
+<text x='974' y='874.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>0.1µF</text>
+<line x1='960' y1='900' x2='960' y2='908' stroke='#222' stroke-width='1.4'/>
+<line x1='950' y1='908' x2='970' y2='908' stroke='#222' stroke-width='1.4'/>
+<line x1='954' y1='913' x2='966' y2='913' stroke='#222' stroke-width='1.4'/>
+<line x1='958' y1='918' x2='962' y2='918' stroke='#222' stroke-width='1.4'/>
+<circle cx='1010' cy='840' r='3' fill='#222'/>
+<line x1='1010' y1='840' x2='1010' y2='920' stroke='#222' stroke-width='1.4'/>
+<text x='1016' y='885' font-size='9' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>direct</text>
+<line x1='1010' y1='920' x2='1010' y2='945.0' stroke='#222' stroke-width='1.4'/>
+<circle cx='1010' cy='945.0' r='3' fill='#222'/>
+<circle cx='1010' cy='965.0' r='3' fill='#222'/>
+<line x1='1010' y1='965.0' x2='1001' y2='947.0' stroke='#222' stroke-width='1.4'/>
+<line x1='1010' y1='965.0' x2='1010' y2='990' stroke='#222' stroke-width='1.4'/>
+<text x='1020' y='959.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='1010' y1='990' x2='1010' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1000' y1='998' x2='1020' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1004' y1='1003' x2='1016' y2='1003' stroke='#222' stroke-width='1.4'/>
+<line x1='1008' y1='1008' x2='1012' y2='1008' stroke='#222' stroke-width='1.4'/>
+<text x='1010' y='1030' font-size='10' text-anchor='middle' fill='#333' font-family='Helvetica, Arial, sans-serif' transform='rotate(-35 1010 1030)'>left limit</text>
+<circle cx='1065' cy='840' r='3' fill='#222'/>
+<line x1='1065' y1='840' x2='1065' y2='862.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1059' y='862.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1065' y1='898.0' x2='1065' y2='920' stroke='#222' stroke-width='1.4'/>
+<text x='1075' y='884.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>3.3k</text>
+<line x1='1065' y1='920' x2='1065' y2='945.0' stroke='#222' stroke-width='1.4'/>
+<circle cx='1065' cy='945.0' r='3' fill='#222'/>
+<circle cx='1065' cy='965.0' r='3' fill='#222'/>
+<line x1='1065' y1='965.0' x2='1056' y2='947.0' stroke='#222' stroke-width='1.4'/>
+<line x1='1065' y1='965.0' x2='1065' y2='990' stroke='#222' stroke-width='1.4'/>
+<text x='1075' y='959.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='1065' y1='990' x2='1065' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1055' y1='998' x2='1075' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1059' y1='1003' x2='1071' y2='1003' stroke='#222' stroke-width='1.4'/>
+<line x1='1063' y1='1008' x2='1067' y2='1008' stroke='#222' stroke-width='1.4'/>
+<text x='1065' y='1030' font-size='10' text-anchor='middle' fill='#333' font-family='Helvetica, Arial, sans-serif' transform='rotate(-35 1065 1030)'>col 1 pads</text>
+<circle cx='1120' cy='840' r='3' fill='#222'/>
+<line x1='1120' y1='840' x2='1120' y2='862.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1114' y='862.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1120' y1='898.0' x2='1120' y2='920' stroke='#222' stroke-width='1.4'/>
+<text x='1130' y='884.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>6.8k</text>
+<line x1='1120' y1='920' x2='1120' y2='945.0' stroke='#222' stroke-width='1.4'/>
+<circle cx='1120' cy='945.0' r='3' fill='#222'/>
+<circle cx='1120' cy='965.0' r='3' fill='#222'/>
+<line x1='1120' y1='965.0' x2='1111' y2='947.0' stroke='#222' stroke-width='1.4'/>
+<line x1='1120' y1='965.0' x2='1120' y2='990' stroke='#222' stroke-width='1.4'/>
+<text x='1130' y='959.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='1120' y1='990' x2='1120' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1110' y1='998' x2='1130' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1114' y1='1003' x2='1126' y2='1003' stroke='#222' stroke-width='1.4'/>
+<line x1='1118' y1='1008' x2='1122' y2='1008' stroke='#222' stroke-width='1.4'/>
+<text x='1120' y='1030' font-size='10' text-anchor='middle' fill='#333' font-family='Helvetica, Arial, sans-serif' transform='rotate(-35 1120 1030)'>col 2 pads</text>
+<circle cx='1175' cy='840' r='3' fill='#222'/>
+<line x1='1175' y1='840' x2='1175' y2='862.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1169' y='862.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1175' y1='898.0' x2='1175' y2='920' stroke='#222' stroke-width='1.4'/>
+<text x='1185' y='884.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>20k</text>
+<line x1='1175' y1='920' x2='1175' y2='945.0' stroke='#222' stroke-width='1.4'/>
+<circle cx='1175' cy='945.0' r='3' fill='#222'/>
+<circle cx='1175' cy='965.0' r='3' fill='#222'/>
+<line x1='1175' y1='965.0' x2='1166' y2='947.0' stroke='#222' stroke-width='1.4'/>
+<line x1='1175' y1='965.0' x2='1175' y2='990' stroke='#222' stroke-width='1.4'/>
+<text x='1185' y='959.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='1175' y1='990' x2='1175' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1165' y1='998' x2='1185' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1169' y1='1003' x2='1181' y2='1003' stroke='#222' stroke-width='1.4'/>
+<line x1='1173' y1='1008' x2='1177' y2='1008' stroke='#222' stroke-width='1.4'/>
+<text x='1175' y='1030' font-size='10' text-anchor='middle' fill='#333' font-family='Helvetica, Arial, sans-serif' transform='rotate(-35 1175 1030)'>col 3 pads</text>
+<circle cx='1230' cy='840' r='3' fill='#222'/>
+<line x1='1230' y1='840' x2='1230' y2='862.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1224' y='862.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1230' y1='898.0' x2='1230' y2='920' stroke='#222' stroke-width='1.4'/>
+<text x='1240' y='884.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>33k</text>
+<line x1='1230' y1='920' x2='1230' y2='945.0' stroke='#222' stroke-width='1.4'/>
+<circle cx='1230' cy='945.0' r='3' fill='#222'/>
+<circle cx='1230' cy='965.0' r='3' fill='#222'/>
+<line x1='1230' y1='965.0' x2='1221' y2='947.0' stroke='#222' stroke-width='1.4'/>
+<line x1='1230' y1='965.0' x2='1230' y2='990' stroke='#222' stroke-width='1.4'/>
+<text x='1240' y='959.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='1230' y1='990' x2='1230' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1220' y1='998' x2='1240' y2='998' stroke='#222' stroke-width='1.4'/>
+<line x1='1224' y1='1003' x2='1236' y2='1003' stroke='#222' stroke-width='1.4'/>
+<line x1='1228' y1='1008' x2='1232' y2='1008' stroke='#222' stroke-width='1.4'/>
+<text x='1230' y='1030' font-size='10' text-anchor='middle' fill='#333' font-family='Helvetica, Arial, sans-serif' transform='rotate(-35 1230 1030)'>right limit</text>
+<text x='780' y='1075' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>Pad switches: two copper pads per column; the carriage wire bridges them.</text>
+<text x='780' y='1093' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>Limit switches: microswitch C + NO terminals (leave NC unconnected).</text>
+<polyline points='800,1135 808,1126 884.8,1126 884.8,1144 808,1144 800,1135' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='814' y='1139' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+3V3_MAIN</text>
+<line x1='800' y1='1135' x2='800' y2='1142.0' stroke='#222' stroke-width='1.4'/>
+<rect x='794' y='1142.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='800' y1='1178.0' x2='800' y2='1185' stroke='#222' stroke-width='1.4'/>
+<text x='810' y='1164.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='800' y1='1185' x2='1060' y2='1185' stroke='#222' stroke-width='1.4'/>
+<circle cx='800' cy='1185' r='3' fill='#222'/>
+<polyline points='800,1215 808,1206 870.4,1206 870.4,1224 808,1224 800,1215' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='814' y='1219' font-size='11' text-anchor='start' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>BUTTONS</text>
+<line x1='800' y1='1185' x2='800' y2='1215' stroke='#222' stroke-width='1.4'/>
+<circle cx='960' cy='1185' r='3' fill='#222'/>
+<line x1='960' y1='1185' x2='960' y2='1182.0' stroke='#222' stroke-width='1.4'/>
+<rect x='954' y='1182.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='960' y1='1218.0' x2='960' y2='1215' stroke='#222' stroke-width='1.4'/>
+<text x='970' y='1204.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>3.3k</text>
+<line x1='960' y1='1215' x2='960' y2='1222.5' stroke='#222' stroke-width='1.4'/>
+<circle cx='960' cy='1222.5' r='3' fill='#222'/>
+<circle cx='960' cy='1242.5' r='3' fill='#222'/>
+<line x1='960' y1='1242.5' x2='951' y2='1224.5' stroke='#222' stroke-width='1.4'/>
+<line x1='960' y1='1242.5' x2='960' y2='1250' stroke='#222' stroke-width='1.4'/>
+<text x='970' y='1236.5' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='960' y1='1250' x2='960' y2='1252' stroke='#222' stroke-width='1.4'/>
+<text x='974' y='1238' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>left button</text>
+<line x1='960' y1='1252' x2='960' y2='1260' stroke='#222' stroke-width='1.4'/>
+<line x1='950' y1='1260' x2='970' y2='1260' stroke='#222' stroke-width='1.4'/>
+<line x1='954' y1='1265' x2='966' y2='1265' stroke='#222' stroke-width='1.4'/>
+<line x1='958' y1='1270' x2='962' y2='1270' stroke='#222' stroke-width='1.4'/>
+<circle cx='1060' cy='1185' r='3' fill='#222'/>
+<line x1='1060' y1='1185' x2='1060' y2='1182.0' stroke='#222' stroke-width='1.4'/>
+<rect x='1054' y='1182.0' width='12' height='36' rx='0' fill='#fff' stroke='#222' stroke-width='1.4'/>
+<line x1='1060' y1='1218.0' x2='1060' y2='1215' stroke='#222' stroke-width='1.4'/>
+<text x='1070' y='1204.0' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>10k</text>
+<line x1='1060' y1='1215' x2='1060' y2='1222.5' stroke='#222' stroke-width='1.4'/>
+<circle cx='1060' cy='1222.5' r='3' fill='#222'/>
+<circle cx='1060' cy='1242.5' r='3' fill='#222'/>
+<line x1='1060' y1='1242.5' x2='1051' y2='1224.5' stroke='#222' stroke-width='1.4'/>
+<line x1='1060' y1='1242.5' x2='1060' y2='1250' stroke='#222' stroke-width='1.4'/>
+<text x='1070' y='1236.5' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'></text>
+<line x1='1060' y1='1250' x2='1060' y2='1252' stroke='#222' stroke-width='1.4'/>
+<text x='1074' y='1238' font-size='10' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>right button</text>
+<line x1='1060' y1='1252' x2='1060' y2='1260' stroke='#222' stroke-width='1.4'/>
+<line x1='1050' y1='1260' x2='1070' y2='1260' stroke='#222' stroke-width='1.4'/>
+<line x1='1054' y1='1265' x2='1066' y2='1265' stroke='#222' stroke-width='1.4'/>
+<line x1='1058' y1='1270' x2='1062' y2='1270' stroke='#222' stroke-width='1.4'/>
+<text x='1100' y='1200' font-size='10' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>Both buttons on A1;</text>
+<text x='1100' y='1214' font-size='10' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>voltage tells them apart.</text>
+<text x='1100' y='1228' font-size='10' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>COM + NO terminals.</text>
+<rect x='1340' y='705' width='440' height='575' rx='8' fill='#fafafa' stroke='#999' stroke-width='1'/>
+<text x='1352' y='727' font-size='15' text-anchor='start' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>6. Display board + 1.3 in I2C OLED</text>
+<rect x='1400' y='745' width='130' height='186' rx='4' fill='#fff' stroke='#222' stroke-width='1.6'/>
+<text x='1465.0' y='767' font-size='13' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>KB2040 #2</text>
+<line x1='1378' y1='789' x2='1400' y2='789' stroke='#222' stroke-width='1.4'/>
+<text x='1406' y='793' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>RX (D1)</text>
+<line x1='1378' y1='819' x2='1400' y2='819' stroke='#222' stroke-width='1.4'/>
+<text x='1406' y='823' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>RAW</text>
+<line x1='1378' y1='849' x2='1400' y2='849' stroke='#222' stroke-width='1.4'/>
+<text x='1406' y='853' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND</text>
+<polyline points='1378,789 1370,780 1311.6,780 1311.6,798 1370,798 1378,789' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1364' y='793' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>UART_TX</text>
+<polyline points='1378,819 1370,810 1340.4,810 1340.4,828 1370,828 1378,819' fill='#e8f0fb' stroke='#1a5fb4' stroke-width='1'/>
+<text x='1364' y='823' font-size='11' text-anchor='end' font-weight='normal' fill='#1a5fb4' font-family='Helvetica, Arial, sans-serif'>+5V</text>
+<line x1='1378' y1='849' x2='1378' y2='857' stroke='#222' stroke-width='1.4'/>
+<line x1='1368' y1='857' x2='1388' y2='857' stroke='#222' stroke-width='1.4'/>
+<line x1='1372' y1='862' x2='1384' y2='862' stroke='#222' stroke-width='1.4'/>
+<line x1='1376' y1='867' x2='1380' y2='867' stroke='#222' stroke-width='1.4'/>
+<rect x='1610' y='745' width='150' height='186' rx='4' fill='#fff' stroke='#222' stroke-width='1.6'/>
+<text x='1685.0' y='767' font-size='13' text-anchor='middle' font-weight='bold' fill='#222' font-family='Helvetica, Arial, sans-serif'>OLED 128×64</text>
+<text x='1524' y='793' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D2</text>
+<line x1='1530' y1='789' x2='1610' y2='789' stroke='#222' stroke-width='1.4'/>
+<text x='1616' y='793' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>SDA</text>
+<circle cx='1570' cy='789' r='0' fill='#222'/>
+<text x='1524' y='823' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>D3</text>
+<line x1='1530' y1='819' x2='1610' y2='819' stroke='#222' stroke-width='1.4'/>
+<text x='1616' y='823' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>SCK</text>
+<circle cx='1570' cy='819' r='0' fill='#222'/>
+<text x='1524' y='853' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>3V</text>
+<line x1='1530' y1='849' x2='1610' y2='849' stroke='#222' stroke-width='1.4'/>
+<text x='1616' y='853' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>VCC</text>
+<circle cx='1570' cy='849' r='0' fill='#222'/>
+<text x='1524' y='883' font-size='11' text-anchor='end' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND</text>
+<line x1='1530' y1='879' x2='1610' y2='879' stroke='#222' stroke-width='1.4'/>
+<text x='1616' y='883' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>GND</text>
+<circle cx='1570' cy='879' r='0' fill='#222'/>
+<rect x='1660' y='800' width='88' height='60' rx='2' fill='#1b1b1b' stroke='#444' stroke-width='1'/>
+<text x='1704' y='834' font-size='10' text-anchor='middle' font-weight='normal' fill='#f2f2f2' font-family='Helvetica, Arial, sans-serif'>SCORE 12</text>
+<text x='1704' y='850' font-size='10' text-anchor='middle' font-weight='normal' fill='#f2f2f2' font-family='Helvetica, Arial, sans-serif'>LIVES 3</text>
+<text x='1685.0' y='905' font-size='10' text-anchor='middle' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>GME12864-77</text>
+<text x='1685.0' y='919' font-size='10' text-anchor='middle' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>SH1106, I2C 0x3C</text>
+<text x='1360' y='980' font-size='11' text-anchor='start' font-weight='normal' fill='#b00000' font-family='Helvetica, Arial, sans-serif'>OLED VCC goes to KB2040 #2 3V, NOT +5V: the module's I2C</text>
+<text x='1360' y='1002' font-size='11' text-anchor='start' font-weight='normal' fill='#b00000' font-family='Helvetica, Arial, sans-serif'>pull-ups go to VCC, and RP2040 pins are not 5 V tolerant.</text>
+<text x='1360' y='1024' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>I2C1 on D2 (SDA) / D3 (SCL). The KB2040 SDA/SCL pins only</text>
+<text x='1360' y='1046' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>reach the STEMMA QT connector, so they are not used.</text>
+<text x='1360' y='1068' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>If no OLED is found at 0x3C, add 4.7k pull-ups SDA/SCK to 3V.</text>
+<text x='1360' y='1090' font-size='11' text-anchor='start' font-weight='normal' fill='#222' font-family='Helvetica, Arial, sans-serif'>UART_TX: main A2 → display RX (D1).</text>
+<text x='1360' y='1112' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>D4–D7 are now unused (they drove the v2 8×2 LCD).</text>
+<text x='1360' y='1134' font-size='11' text-anchor='start' font-weight='normal' fill='#555' font-family='Helvetica, Arial, sans-serif'>KB2040 #2 also needs its own USB for programming.</text>
+</svg>
