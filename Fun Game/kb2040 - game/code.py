@@ -1,3 +1,6 @@
+# code.py for the main game logic kb2040
+# Author: William Goldman
+
 import time
 import random
 import board

@@ -1,3 +1,6 @@
+# code.py for the OLED kb2040
+# Author: William Goldman & Claude Opus 5.5
+
 import math
 import random
 import time
