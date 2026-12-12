@@ -1,17 +1,19 @@
-# Starts robot_server.py at boot so the robot works on battery, no cable needed.
-# Install (on the Pi):  see README.md "Run at boot".
-# Replace USERNAME with your Pi login name (run `whoami`) in both places below.
+# Per-user systemd service: starts robot_server.py at boot (no sudo needed).
+# Install on the Pi (once):
+#   mkdir -p ~/.config/systemd/user
+#   cp ~/robot/robot.service ~/.config/systemd/user/
+#   loginctl enable-linger $USER          # run user services at boot, without logging in
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now robot
 [Unit]
 Description=ME30 rail robot web control
-After=network-online.target
-Wants=network-online.target
 
 [Service]
-User=USERNAME
-WorkingDirectory=/home/USERNAME/robot
-ExecStart=/usr/bin/python3 /home/USERNAME/robot/robot_server.py
+WorkingDirectory=%h/robot
+ExecStart=/usr/bin/python3 %h/robot/robot_server.py
+Environment=PYTHONUNBUFFERED=1
 Restart=on-failure
 RestartSec=2
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target

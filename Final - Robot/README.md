@@ -34,9 +34,16 @@ See [circuit/circuit_diagram.png](circuit/circuit_diagram.png). Wire with the mo
 - The Pi is powered only by its USB power bank.
 - Pins 8 and 10 (UART) stay free for the KB2040 load cell board in Stage 2.
 
-## 2. Find the Pi's IP (it's on the serial cable now)
+## 2. Connecting to the Pi
 
-In the serial terminal, log in and run:
+| | |
+|---|---|
+| Hostname / login | `leroy` / user `leroy` |
+| Wi-Fi IP (campus) | **10.243.86.182**. This can change; check with `hostname -I` |
+| Over the USB-C cable | `ssh leroy@leroy.local` (needs Raspberry Pi's [rpi-usb-gadget Windows driver](https://github.com/raspberrypi/rpi-usb-gadget/releases/latest)) |
+| Over Wi-Fi | `ssh leroy@10.243.86.182` · robot page `http://10.243.86.182:8000` |
+
+If the IP changes, log in over USB-C and run:
 
 ```bash
 hostname -I        # first number is the IP, e.g. 10.5.12.34
@@ -59,8 +66,10 @@ scp -r "Final - Robot/pi" <user>@<ip>:~/robot
 
 ```bash
 cd ~/robot
+systemctl --user stop robot     # the boot service holds the GPIO pins; free them first
 python3 motor_test.py drive     # forward 1.5 s, then reverse 1.5 s
 python3 motor_test.py lift
+systemctl --user start robot    # back to web control
 ```
 
 ## 5. Drive from the web page
@@ -79,18 +88,30 @@ It prints the address, e.g. `http://10.5.12.34:8000`. Open that on the laptop or
 
 To try it on a laptop without a Pi: `pip install gpiozero`, then `python robot_server.py --mock`.
 
-## 6. Run at boot (for battery-only operation)
+## 6. Run at boot (already set up on leroy)
+
+The server runs as a **per-user systemd service**, so no `sudo` is needed. It starts at power-on and restarts itself if it crashes. It was set up with:
 
 ```bash
-sed -i "s/USERNAME/$(whoami)/g" ~/robot/robot.service
-sudo cp ~/robot/robot.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now robot
-systemctl status robot        # should say "active (running)"
-journalctl -u robot -f        # live log
+mkdir -p ~/.config/systemd/user
+cp ~/robot/robot.service ~/.config/systemd/user/
+loginctl enable-linger $USER          # start user services at boot, without logging in
+systemctl --user daemon-reload
+systemctl --user enable --now robot
 ```
 
-After that, plug in the power bank, wait ~30 s, and open `http://<ip>:8000`. To stop the service and run it by hand again: `sudo systemctl disable --now robot`.
+Everyday commands (on the Pi):
+
+```bash
+systemctl --user status robot          # is it running?
+systemctl --user restart robot         # after copying new code to ~/robot
+systemctl --user stop robot            # free the GPIO pins, e.g. to run motor_test.py
+systemctl --user disable --now robot   # stop starting at boot
+```
+
+**Updating the code** from the laptop: `scp "Final - Robot/pi/robot_server.py" leroy@10.243.86.182:robot/`, then `ssh leroy@10.243.86.182 "systemctl --user restart robot"`.
+
+On battery: plug in the power bank, wait about 30 s, then open `http://10.243.86.182:8000`.
 
 ## Troubleshooting
 
@@ -100,5 +121,5 @@ After that, plug in the power bank, wait ~30 s, and open `http://<ip>:8000`. To 
 | Motor only runs at full speed | ENA jumper still on |
 | Motor hums but won't turn | Speed slider too low (DC motors need ~30-40 % to start) |
 | Page says NO CONNECTION | Pi IP changed (`hostname -I`), different Wi-Fi network, server not running |
-| `Address already in use` | Server already running (e.g. the boot service): `sudo systemctl stop robot` |
+| `Address already in use` / `GPIO busy` | The boot service is already running: `systemctl --user stop robot` |
 | Pi reboots when motors start | Pi and motors must have separate supplies, joined only by GND |
