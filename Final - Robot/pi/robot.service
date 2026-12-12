@@ -1,0 +1,17 @@
+# Starts robot_server.py at boot so the robot works on battery, no cable needed.
+# Install (on the Pi):  see README.md "Run at boot".
+# Replace USERNAME with your Pi login name (run `whoami`) in both places below.
+[Unit]
+Description=ME30 rail robot web control
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=USERNAME
+WorkingDirectory=/home/USERNAME/robot
+ExecStart=/usr/bin/python3 /home/USERNAME/robot/robot_server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
