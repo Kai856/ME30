@@ -129,6 +129,7 @@ def quick_calibrate(known_grams):
     cal = (known_grams / delta, 0.0)
     print(f"# single-point calibration: {1000 / cal[0]:.3f} mV/g")
     print(f"# SAVED_CAL = ({cal[0]:.4f}, 0.0)")
+    print_status()
 
 
 def fit():
@@ -155,6 +156,7 @@ def fit():
         p = model(cal, x)
         print(f"# {g:7.1f} {p:10.1f} {p - g:8.1f}")
     print(f"# SAVED_CAL = ({cal[0]:.4f}, {cal[1]:.4f})")
+    print_status()
 
 
 def list_points():
@@ -164,9 +166,15 @@ def list_points():
         print(f"# {i}: {g:.1f} g at {x * 1000:.1f} mV")
 
 
+def print_status():
+    # one machine-readable line so a listener (the Pi) knows the plot units
+    units = "g" if is_calibrated() else "mV"
+    print(f"# status: units={units} tare={tare_volts:.4f} cal={cal[0]:.4f},{cal[1]:.4f}")
+
+
 def print_help():
     print("# t = tare | a <g> = add cal point | f = fit | l = list points | x = clear points")
-    print("# c <g> = quick one-point cal | v = show volts | h = help")
+    print("# c <g> = quick one-point cal | v = show volts | s = status | h = help")
     print("# plot: (raw, filtered) in grams once calibrated, mV before")
 
 
@@ -192,6 +200,8 @@ def handle_command(line):
         quick_calibrate(value)
     elif cmd == "v":
         print(f"# Vout = {last_volts:.4f} V, tare = {tare_volts:.4f} V")
+    elif cmd == "s":
+        print_status()
     elif cmd == "h":
         print_help()
     else:
@@ -231,6 +241,7 @@ def track_stability(mean_v):
 print_help()
 print("# taring: keep the load cell unloaded")
 tare()
+print_status()
 was_clipped = False
 
 while True:

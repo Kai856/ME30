@@ -7,6 +7,7 @@ Final - Robot/
 ├── circuit/
 │   ├── circuit_diagram.png / .pdf    full Pi + L298N + motors schematic
 │   └── make_circuit_diagram.py       regenerates it (reads pins from pi/robot_server.py)
+├── kb2040/code.py                    load cell firmware (CircuitPython), prints readings over USB
 └── pi/                               copy this folder to the Pi
     ├── robot_server.py               web server + motor control
     ├── motor_test.py                 wiring check, no web page
@@ -32,7 +33,7 @@ See [circuit/circuit_diagram.png](circuit/circuit_diagram.png). Wire with the mo
 - **Pull the ENA and ENB jumpers off** (otherwise speed is stuck at 100 %). **Leave the 5V-EN jumper on.**
 - **L298N +5V terminal: leave it empty.** Never connect it to the Pi.
 - The Pi is powered only by its USB power bank.
-- Pins 8 and 10 (UART) stay free for the KB2040 load cell board in Stage 2.
+- **KB2040 (load cell board) → any Pi USB-A port with a normal USB cable.** That one cable carries the readings and powers the KB2040. No GPIO wires are needed.
 
 ## 2. Connecting to the Pi
 
@@ -87,6 +88,17 @@ It prints the address, e.g. `http://10.5.12.34:8000`. Open that on the laptop or
 - If "Forward" goes backwards, set `DRIVE_INVERT = True` at the top of `robot_server.py` (or swap the two M1 wires).
 
 To try it on a laptop without a Pi: `pip install gpiozero`, then `python robot_server.py --mock`.
+
+## Load cell graph
+
+1. Copy [kb2040/code.py](kb2040/code.py) onto the KB2040's `CIRCUITPY` drive.
+2. Plug the KB2040 into a Pi USB port. Within about a second the page's **LOAD CELL** panel says *connected*. It finds the board automatically and reconnects if you unplug it.
+3. **Tare** with the hook unloaded. Then hang a known weight, type its grams, and press **Calibrate**. The units switch from mV to g.
+4. The graph shows the last 30 s: grey = raw, blue = filtered. "stable" is the KB2040's settled reading. The log shows every `#` message from the board.
+
+To keep a calibration after a reboot, copy the `SAVED_CAL = (...)` line from the log into `code.py`.
+
+The page can only send `t s v h l x f`, `a <g>` and `c <g>`. Anything else, including Ctrl-C, is refused, so the page can't stop the KB2040 program. While the Pi is connected, use the page to send commands rather than a second serial monitor.
 
 ## 6. Run at boot (already set up on leroy)
 

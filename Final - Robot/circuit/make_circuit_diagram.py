@@ -40,7 +40,6 @@ SIGNALS = [
     ("IN3", rs.LIFT_IN3), ("IN4", rs.LIFT_IN4), ("ENB", rs.LIFT_ENB),
 ]
 GND_PIN = 34
-UART_TX, UART_RX = 8, 10  # reserved for the KB2040 (Stage 2)
 
 # --- consistency checks -----------------------------------------------------
 bcms = [b for _, b in SIGNALS]
@@ -48,7 +47,6 @@ assert len(set(bcms)) == 6, "duplicate GPIO"
 assert not set(bcms) & {0, 1, 2, 3, 14, 15}, "uses ID-EEPROM / I2C / UART pin"
 assert {rs.DRIVE_ENA, rs.LIFT_ENB} <= {12, 13, 18, 19}, "EN pins should be HW-PWM capable"
 assert HEADER[GND_PIN] == "GND"
-assert (HEADER[UART_TX], HEADER[UART_RX]) == ("GPIO14", "GPIO15")
 PHYS = {name: BCM_TO_PHYS[b] for name, b in SIGNALS}
 
 # ---------------------------------------------------------------------------
@@ -192,8 +190,8 @@ gnd_y = 108
 pi_pins = [("R", sig_y[n], PHYS[n], f"GPIO{b}" + (" / PWM" if n.startswith("EN") else ""))
            for n, b in SIGNALS]
 pi_pins += [("R", gnd_y, GND_PIN, "GND")]
-pi_pins += [("L", 52, "USB", "5V power in"),
-            ("L", 92, UART_TX, "GPIO14 TXD"), ("L", 100, UART_RX, "GPIO15 RXD")]
+pi_pins += [("L", 52, "USB-C", "5V power in"),
+            ("L", 96, "USB-A", "USB port")]
 pi = ic(*PI, "U1", "Raspberry Pi (40-pin header)", pi_pins)
 
 # BT2 USB power bank -> Pi
@@ -205,14 +203,12 @@ line([(44, 52), (pi["5V power in"][0], 52)], "#333333", 3.2)
 text(46, 49.2, "USB cable", 9, TXT, style="italic")
 text(14, 65, "Pi's own supply, separate from\nthe motor battery (USB-C on Pi 4/5,\nmicro-USB on Pi 3 / Zero 2 W).", 9.5, TXT, va="top")
 
-# KB2040 (future, Stage 2)
-kb = ic(20, 88, 46, 106, "U3", "KB2040 (load cell)", [], dashed=True)
-text(33, 97, "Stage 2 -\nnot wired yet", 9.5, FUT, "center", style="italic")
-line([(46, 92), pi["GPIO14 TXD"]], FUT, 1.5, "--")
-line([(46, 100), pi["GPIO15 RXD"]], FUT, 1.5, "--")
-text(48, 90.4, "→ KB RX", 8, FUT)
-text(48, 98.4, "← KB TX", 8, FUT)
-text(20, 112, "Keep pins 8 & 10 free for the KB2040 UART\n(plus a shared GND) in Stage 2.", 9.5, FUT, va="top")
+# KB2040 load cell board: plain USB cable to the Pi (serial data + 5 V power + GND)
+kb = ic(14, 88, 40, 106, "U3", "KB2040 (load cell)", [("R", 96, "USB-C", "USB")])
+text(16, 101.5, "A0 ← amp", 9.5, PNAME)
+line([kb["USB"], (pi["USB port"][0], 96)], "#333333", 3.2)
+text(48, 93.2, "USB cable", 9, TXT, style="italic")
+text(14, 112, "Readings stream to the Pi as USB serial\n(/dev/ttyACM0) and show on the control page.\nThe cable also powers the KB2040.", 9.5, TXT, va="top")
 
 # ---------------------------------------------------------------------------
 # U2 L298N
@@ -274,7 +270,7 @@ text(14, 138, "Looking down at the Pi, header along the top edge, USB ports on t
 hx0, hy_top, hy_bot, dx = 22, 160, 167, 5.8
 used = {PHYS[n]: n for n in PHYS}
 used[GND_PIN] = "GND"
-reserved = {UART_TX: "TXD", UART_RX: "RXD"}
+reserved = {}
 for pin, fn in HEADER.items():
     col = (pin - 1) // 2
     x = hx0 + col * dx

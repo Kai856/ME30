@@ -22,7 +22,12 @@ numbers, NOT physical header pin numbers.
 """
 
 import argparse
+import collections
+import glob
 import json
+import os
+import re
+import select
 import signal
 import socket
 import threading
@@ -51,6 +56,10 @@ RAMP_S = 0.4           # seconds to ramp 0 -> 100 % (0 = no ramp)
 CONTROL_HZ = 50        # control loop rate
 DEFAULT_PORT = 8000
 HEARTBEAT_MS = 150     # how often the page repeats a held command
+
+# KB2040 load cell board, plugged into a Pi USB port (CircuitPython USB serial)
+LOADCELL_PORTS = ["/dev/serial/by-id/*KB2040*", "/dev/serial/by-id/*Adafruit*", "/dev/ttyACM*"]
+LOAD_HISTORY_S = 30    # seconds of readings kept for the graph
 
 
 # --------------------------------------------------------------------------
@@ -181,6 +190,172 @@ class Robot:
 
 
 # --------------------------------------------------------------------------
+# Load cell (KB2040 over USB serial)
+# --------------------------------------------------------------------------
+class LoadCell:
+    """Reads the KB2040's lines in a background thread.
+
+    "(raw, filtered)"  -> a graph sample (grams once calibrated, mV before)
+    "# status: units=g ..." -> plot units
+    "# stable: 123.4 g"     -> latest stable weight
+    any other line          -> shown in the page's log
+    """
+
+    # Commands the page may send (KB2040 code.py): t, s, v, h, l, x, f, a <g>, c <g>.
+    # Anything else is refused, so the page can never send e.g. Ctrl-C.
+    SAFE_CMD = re.compile(r"^(?:[tsvhlxf]|[ac]\s+\d{1,5}(?:\.\d{1,3})?)$")
+    SAMPLE = re.compile(r"^\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)$")
+
+    def __init__(self, port=None):
+        self.port_override = port
+        self.lock = threading.Lock()
+        self.samples = collections.deque(maxlen=LOAD_HISTORY_S * 40)  # (seq, t, raw, filt)
+        self.messages = collections.deque(maxlen=60)                  # (seq, text)
+        self.seq = 0
+        self.msg_seq = 0
+        self.units = None
+        self.stable = None
+        self.port = None
+        self._fd = None
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+
+    def start(self):
+        self._thread.start()
+
+    def shutdown(self):
+        self._stop.set()
+        self._thread.join(timeout=2)
+
+    # ---- serial port ----
+    def _find_port(self):
+        if self.port_override:
+            return self.port_override if os.path.exists(self.port_override) else None
+        for pattern in LOADCELL_PORTS:
+            found = sorted(glob.glob(pattern))
+            if found:
+                return found[0]
+        return None
+
+    def _open(self, path):
+        import termios
+        import tty
+        fd = os.open(path, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        try:
+            tty.setraw(fd)  # no echo, no line editing; also raises DTR so CircuitPython talks
+            attrs = termios.tcgetattr(fd)
+            attrs[4] = attrs[5] = termios.B115200
+            termios.tcsetattr(fd, termios.TCSANOW, attrs)
+        except termios.error:
+            pass  # a pty in tests; fine
+        return fd
+
+    def send(self, cmd):
+        cmd = cmd.strip()
+        if not self.SAFE_CMD.match(cmd):
+            return False, "command not allowed"
+        fd = self._fd
+        if fd is None:
+            return False, "load cell not connected"
+        try:
+            os.write(fd, (cmd + "\r\n").encode())
+        except OSError as e:
+            return False, str(e)
+        self._add_message(f"> {cmd}")
+        return True, "sent"
+
+    def _loop(self):
+        while not self._stop.is_set():
+            path = self._find_port()
+            if path is None:
+                self._stop.wait(1.0)
+                continue
+            try:
+                fd = self._open(path)
+            except (OSError, ImportError) as e:
+                self._add_message(f"! cannot open {path}: {e}")
+                self._stop.wait(2.0)
+                continue
+            with self.lock:
+                self._fd, self.port = fd, path
+            self._add_message(f"! connected to {path}")
+            self.send("s")  # ask for units
+            buf = b""
+            try:
+                while not self._stop.is_set():
+                    ready, _, _ = select.select([fd], [], [], 0.5)
+                    if not ready:
+                        continue
+                    data = os.read(fd, 4096)
+                    if not data:
+                        raise OSError("device closed")
+                    buf += data
+                    *lines, buf = buf.split(b"\n")
+                    buf = buf[-1024:]
+                    for raw in lines:
+                        self._handle(raw.decode("utf-8", "replace").strip())
+            except OSError as e:
+                self._add_message(f"! disconnected ({e})")
+            finally:
+                with self.lock:
+                    self._fd = self.port = None
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+            self._stop.wait(1.0)
+
+    # ---- parsing ----
+    def _add_message(self, text):
+        with self.lock:
+            self.msg_seq += 1
+            self.messages.append((self.msg_seq, text))
+
+    def _handle(self, line):
+        line = line.strip("\x1b").strip()
+        if not line:
+            return
+        m = self.SAMPLE.match(line)
+        if m:
+            with self.lock:
+                self.seq += 1
+                self.samples.append((self.seq, time.monotonic(), float(m.group(1)), float(m.group(2))))
+            return
+        text = line[1:].strip() if line.startswith("#") else line
+        if text.startswith("status:"):
+            u = re.search(r"units=(\w+)", text)
+            with self.lock:
+                self.units = u.group(1) if u else self.units
+                if self.units == "mV":
+                    self.stable = None
+        elif text.startswith("stable:"):
+            g = re.search(r"(-?[\d.]+)", text)
+            if g:
+                with self.lock:
+                    self.stable = float(g.group(1))
+        elif text.startswith(("single-point calibration", "using ")):
+            with self.lock:
+                self.units = "g"
+        self._add_message(text)
+
+    def snapshot(self, since=0, msince=0):
+        now = time.monotonic()
+        with self.lock:
+            return {
+                "connected": self._fd is not None,
+                "port": self.port,
+                "units": self.units,
+                "stable": self.stable,
+                "seq": self.seq,
+                "msg_seq": self.msg_seq,
+                # t = seconds ago (<= 0), so the browser needs no clock sync
+                "samples": [[s, round(t - now, 3), r, f] for s, t, r, f in self.samples
+                            if s > since and now - t <= LOAD_HISTORY_S],
+                "messages": [[s, m] for s, m in self.messages if s > msince],
+            }
+
+
+# --------------------------------------------------------------------------
 # Web page
 # --------------------------------------------------------------------------
 PAGE = r"""<!DOCTYPE html>
@@ -210,6 +385,15 @@ PAGE = r"""<!DOCTYPE html>
   .meter { height: 10px; background: #333a44; border-radius: 5px; margin-top: 10px; position: relative; }
   .meter > div { position: absolute; top: 0; bottom: 0; left: 50%; background: #4fa3ff; border-radius: 5px; }
   .hint { color: #8a94a0; font-size: .85rem; margin-top: 10px; }
+  .big { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sub { color: #aab4c0; font-size: .9rem; }
+  #loadPlot { width: 100%; height: 220px; display: block; margin-top: 10px; background: #181c22; border-radius: 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .tools button { height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: #3a4a5e; color: #fff; font-weight: 600; }
+  .tools input { width: 90px; height: 40px; border-radius: 8px; border: 1px solid #3a4a5e; background: #15181d; color: #fff; padding: 0 8px; }
+  #loadLog { margin-top: 10px; height: 120px; overflow-y: auto; font: 12px/1.45 ui-monospace, Consolas, monospace;
+             background: #15181d; border-radius: 8px; padding: 6px 8px; color: #c8d0d8; white-space: pre-wrap; user-select: text; }
+  .legend span { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
 </style>
 </head>
 <body>
@@ -235,6 +419,22 @@ PAGE = r"""<!DOCTYPE html>
     </div>
     <div class="meter"><div id="liftBar"></div></div>
     <label>Speed <input id="liftSpeed" type="range" min="10" max="100" value="50"> <span id="liftSpeedVal">50</span>%</label>
+  </section>
+
+  <section>
+    <h2>LOAD CELL (KB2040) &mdash; <span id="loadConn" class="bad">not connected</span></h2>
+    <div><span class="big" id="loadNow">--</span> <span class="sub" id="loadUnits"></span></div>
+    <div class="sub">stable: <span id="loadStable">--</span>
+      <span class="legend"><span style="background:#5b6573"></span>raw<span style="background:#4fa3ff"></span>filtered</span></div>
+    <canvas id="loadPlot"></canvas>
+    <div class="tools">
+      <button data-cmd="t">Tare</button>
+      <input id="calGrams" type="number" min="1" step="any" placeholder="grams">
+      <button id="calBtn">Calibrate</button>
+      <button data-cmd="s">Status</button>
+      <button data-cmd="v">Volts</button>
+    </div>
+    <div id="loadLog"></div>
   </section>
 
   <button id="stop">STOP</button>
@@ -321,14 +521,18 @@ const KEYS = {
   ArrowRight: ["drive", 1], d: ["drive", 1], ArrowLeft: ["drive", -1], a: ["drive", -1],
   ArrowUp: ["lift", 1], w: ["lift", 1], ArrowDown: ["lift", -1], s: ["lift", -1],
 };
+const typing = e => e.target instanceof HTMLInputElement && e.target.type !== "range";
 document.addEventListener("keydown", e => {
-  if (e.key === " " || e.key === "Escape") { e.preventDefault(); stopAll(); return; }
+  if (e.key === "Escape") { e.preventDefault(); stopAll(); if (typing(e)) e.target.blur(); return; }
+  if (typing(e)) { if (e.key === "Enter") $("calBtn").click(); return; }  // typing grams, not driving
+  if (e.key === " ") { e.preventDefault(); stopAll(); return; }
   const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!k) return;
   e.preventDefault();
   if (!e.repeat) setHeld(k[0], k[1]);
 });
 document.addEventListener("keyup", e => {
+  if (typing(e)) return;
   const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (k) release(k[0], k[1]);
 });
@@ -336,6 +540,99 @@ document.addEventListener("keyup", e => {
 // Losing focus means we will never see the key-up / pointer-up: stop.
 window.addEventListener("blur", stopAll);
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopAll(); });
+
+// ---- load cell ----
+const LOAD_WINDOW_S = __LOAD_WINDOW_S__;
+const load = { samples: [], since: 0, msince: 0, units: null, lastFetch: 0 };
+
+function loadCmd(c) {
+  fetch(`/api/load/cmd?c=${encodeURIComponent(c)}`, { method: "POST", cache: "no-store" })
+    .then(r => r.json()).then(j => { if (!j.ok) logLine("! " + j.error); })
+    .catch(() => logLine("! no connection to Pi"));
+}
+document.querySelectorAll("button[data-cmd]").forEach(b =>
+  b.addEventListener("click", () => loadCmd(b.dataset.cmd)));
+$("calBtn").addEventListener("click", () => {
+  const g = Number($("calGrams").value);
+  if (!(g > 0)) { logLine("! enter the known weight in grams first"); return; }
+  loadCmd("c " + g);
+});
+
+function logLine(text) {
+  const log = $("loadLog");
+  const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  log.textContent += (log.textContent ? "\n" : "") + text;
+  const lines = log.textContent.split("\n");
+  if (lines.length > 200) log.textContent = lines.slice(-200).join("\n");
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+
+function pollLoad() {
+  fetch(`/api/load?since=${load.since}&msince=${load.msince}`, { cache: "no-store" })
+    .then(r => r.json())
+    .then(d => {
+      const now = performance.now() / 1000;
+      // the Pi restarted: its counters went back, so start over
+      if (d.seq < load.since || d.msg_seq < load.msince) { load.samples = []; load.since = 0; load.msince = 0; return; }
+      for (const [seq, ago, raw, filt] of d.samples) load.samples.push([now + ago, raw, filt]);
+      if (d.samples.length) load.since = d.samples[d.samples.length - 1][0];
+      for (const [mseq, text] of d.messages) logLine(text);
+      if (d.messages.length) load.msince = d.messages[d.messages.length - 1][0];
+      load.samples = load.samples.filter(s => s[0] >= now - LOAD_WINDOW_S);
+      load.units = d.units;
+      $("loadConn").textContent = d.connected ? "connected" : "not connected";
+      $("loadConn").className = d.connected ? "ok" : "bad";
+      const u = d.units || "?";
+      const last = load.samples[load.samples.length - 1];
+      $("loadNow").textContent = last ? last[2].toFixed(1) : "--";
+      $("loadUnits").textContent = d.units === "mV" ? "mV (not calibrated yet)" : u;
+      $("loadStable").textContent = d.stable === null ? "--" : d.stable.toFixed(1) + " g";
+    })
+    .catch(() => {})
+    .finally(() => setTimeout(pollLoad, 250));
+}
+pollLoad();
+
+function drawLoad() {
+  const cv = $("loadPlot"), dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const L = 48, R = 8, T = 8, B = 20, pw = w - L - R, ph = h - T - B;
+  const now = performance.now() / 1000, pts = load.samples;
+  let lo = Infinity, hi = -Infinity;
+  for (const [, r, f] of pts) { lo = Math.min(lo, r, f); hi = Math.max(hi, r, f); }
+  if (!pts.length) { lo = 0; hi = 1; }
+  const minSpan = load.units === "g" ? 20 : 5;            // don't zoom into noise
+  if (hi - lo < minSpan) { const c = (hi + lo) / 2; lo = c - minSpan / 2; hi = c + minSpan / 2; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const X = t => L + pw * (1 - (now - t) / LOAD_WINDOW_S);
+  const Y = v => T + ph * (hi - v) / (hi - lo);
+  // grid + labels
+  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#8a94a0"; ctx.strokeStyle = "#2a3038"; ctx.lineWidth = 1;
+  const step = niceStep((hi - lo) / 4);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(+v.toFixed(3), L - 6, Y(v));
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (let s = 0; s <= LOAD_WINDOW_S; s += 5) ctx.fillText(s ? `-${s}s` : "now", L + pw * (1 - s / LOAD_WINDOW_S), T + ph + 5);
+  if (load.units) { ctx.textAlign = "left"; ctx.fillText(load.units, 4, T); }
+  // lines: raw (thin, grey) then filtered (blue)
+  for (const [idx, color, lw] of [[1, "#5b6573", 1], [2, "#4fa3ff", 2]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.beginPath();
+    pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[idx])) : ctx.moveTo(X(p[0]), Y(p[idx])));
+    ctx.stroke();
+  }
+  requestAnimationFrame(drawLoad);
+}
+function niceStep(x) {
+  const p = Math.pow(10, Math.floor(Math.log10(x))), n = x / p;
+  return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
+}
+requestAnimationFrame(drawLoad);
 
 // ---- status poll ----
 setInterval(() => {
@@ -352,6 +649,7 @@ setInterval(() => {
 PAGE_BYTES = (
     PAGE.replace("__HEARTBEAT_MS__", str(HEARTBEAT_MS))
     .replace("__WATCHDOG_MS__", str(int(WATCHDOG_S * 1000)))
+    .replace("__LOAD_WINDOW_S__", str(LOAD_HISTORY_S))
     .encode("utf-8")
 )
 
@@ -360,7 +658,8 @@ PAGE_BYTES = (
 # HTTP server
 # --------------------------------------------------------------------------
 class Handler(BaseHTTPRequestHandler):
-    robot = None  # set in main()
+    robot = None     # set in main()
+    loadcell = None  # set in main()
 
     def _send(self, code, body, ctype):
         self.send_response(code)
@@ -379,6 +678,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, PAGE_BYTES, "text/html; charset=utf-8")
         elif path == "/api/status":
             self._json(self.robot.status())
+        elif path == "/api/load":
+            q = parse_qs(urlparse(self.path).query)
+            try:
+                since = int(q.get("since", ["0"])[0])
+                msince = int(q.get("msince", ["0"])[0])
+            except ValueError:
+                since = msince = 0
+            self._json(self.loadcell.snapshot(since, msince))
         else:
             self._json({"error": "not found"}, 404)
 
@@ -396,6 +703,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/stop":
             self.robot.stop_all(sid, seq)
             self._json(self.robot.status())
+        elif url.path == "/api/load/cmd":
+            ok, info = self.loadcell.send(q.get("c", [""])[0])
+            self._json({"ok": ok, "error": None if ok else info}, 200 if ok else 400)
         elif url.path in ("/api/drive", "/api/lift"):
             try:
                 pct = float(q["v"][0])
@@ -427,6 +737,7 @@ def main():
     ap = argparse.ArgumentParser(description="Rail robot web control")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--mock", action="store_true", help="fake GPIO for testing on a laptop")
+    ap.add_argument("--loadcell", help="serial port of the KB2040 (default: auto-detect)")
     args = ap.parse_args()
 
     if args.mock:
@@ -438,6 +749,9 @@ def main():
     robot = Robot()
     Handler.robot = robot
     robot.start()
+    loadcell = LoadCell(args.loadcell)
+    Handler.loadcell = loadcell
+    loadcell.start()
 
     def on_sigterm(*_):
         raise KeyboardInterrupt
@@ -455,6 +769,7 @@ def main():
     finally:
         print("\nStopping motors.")
         robot.shutdown()
+        loadcell.shutdown()
 
 
 if __name__ == "__main__":
