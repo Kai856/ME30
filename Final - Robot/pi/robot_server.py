@@ -366,67 +366,113 @@ PAGE = r"""<!DOCTYPE html>
 <title>Rail Robot</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #15181d; color: #e8e8e8;
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { font-family: system-ui, sans-serif; background: #15181d; color: #e8e8e8;
          user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-  main { max-width: 720px; margin: 0 auto; padding: 16px; }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; }
-  #conn { font-weight: 600; }
-  .ok { color: #5ad47a; } .bad { color: #ff5c5c; }
-  section { background: #20252c; border-radius: 12px; padding: 14px; margin-top: 14px; }
-  h2 { font-size: 1rem; margin: 0 0 10px; color: #aab4c0; }
-  .row { display: flex; gap: 12px; }
-  button.hold { flex: 1; height: 110px; font-size: 1.4rem; font-weight: 700; border: 0;
-                border-radius: 12px; background: #3a4a5e; color: #fff; touch-action: none; }
+  main { height: 100vh; height: 100dvh; display: grid; gap: 10px; padding: 10px;
+         grid-template-columns: minmax(300px, 380px) 1fr; grid-template-rows: auto 1fr; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  h1 { font-size: 1.15rem; margin: 0; }
+  .muted { color: #8a94a0; font-size: .85rem; }
+  .keys { margin-left: auto; }
+  .ok { color: #5ad47a; font-weight: 600; } .bad { color: #ff5c5c; font-weight: 600; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .card { background: #20252c; border-radius: 10px; padding: 10px 12px; }
+  .title { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
+           font-size: .85rem; font-weight: 700; letter-spacing: .04em; color: #aab4c0; }
+  .title b { color: #e8e8e8; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 8px; }
+  button { font: inherit; border: 0; color: #fff; cursor: pointer; }
+  button.hold { flex: 1; height: clamp(52px, 11vh, 96px); font-size: 1.25rem; font-weight: 700;
+                border-radius: 10px; background: #3a4a5e; touch-action: none; }
   button.hold.active { background: #2f8f4e; }
-  #stop { width: 100%; height: 80px; margin-top: 14px; font-size: 1.6rem; font-weight: 800;
-          border: 0; border-radius: 12px; background: #c62828; color: #fff; }
-  label { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .meter { height: 6px; background: #333a44; border-radius: 3px; margin-top: 8px; position: relative; }
+  .meter > div { position: absolute; top: 0; bottom: 0; left: 50%; background: #4fa3ff; border-radius: 3px; }
+  label { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .85rem; color: #aab4c0; }
+  label span { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: #e8e8e8; }
   input[type=range] { flex: 1; }
-  .meter { height: 10px; background: #333a44; border-radius: 5px; margin-top: 10px; position: relative; }
-  .meter > div { position: absolute; top: 0; bottom: 0; left: 50%; background: #4fa3ff; border-radius: 5px; }
-  .hint { color: #8a94a0; font-size: .85rem; margin-top: 10px; }
-  .big { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .sub { color: #aab4c0; font-size: .9rem; }
-  #loadPlot { width: 100%; height: 220px; display: block; margin-top: 10px; background: #181c22; border-radius: 8px; }
-  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-  .tools button { height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: #3a4a5e; color: #fff; font-weight: 600; }
-  .tools input { width: 90px; height: 40px; border-radius: 8px; border: 1px solid #3a4a5e; background: #15181d; color: #fff; padding: 0 8px; }
-  #loadLog { margin-top: 10px; height: 120px; overflow-y: auto; font: 12px/1.45 ui-monospace, Consolas, monospace;
-             background: #15181d; border-radius: 8px; padding: 6px 8px; color: #c8d0d8; white-space: pre-wrap; user-select: text; }
-  .legend span { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
+  #stop { flex: 1; min-height: 56px; max-height: 140px; border-radius: 10px; background: #c62828;
+          font-size: 1.6rem; font-weight: 800; letter-spacing: .08em; }
+  #stop:active { background: #e53935; }
+  .load { display: flex; flex-direction: column; min-height: 0; }
+  .readout { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .big { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .legend { margin-left: auto; }
+  .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
+  .plot { flex: 1; min-height: 110px; position: relative; margin-top: 8px; }
+  #loadPlot { position: absolute; inset: 0; width: 100%; height: 100%; background: #181c22; border-radius: 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tools button { height: 34px; padding: 0 12px; border-radius: 8px; background: #3a4a5e; font-weight: 600; font-size: .9rem; }
+  .tools input { width: 84px; height: 34px; border-radius: 8px; border: 1px solid #3a4a5e; background: #15181d;
+                 color: #fff; padding: 0 8px; font: inherit; font-size: .9rem; }
+  #loadLog { height: 4.6em; margin-top: 8px; overflow-y: auto; font: 12px/1.15 ui-monospace, Consolas, monospace;
+             background: #15181d; border-radius: 8px; padding: 4px 8px; color: #c8d0d8; white-space: pre-wrap; user-select: text; }
+  /* phone / narrow window: one column, everything a bit smaller */
+  @media (max-width: 720px) {
+    main { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; gap: 8px; padding: 8px; }
+    .keys { display: none; }
+    button.hold { height: clamp(44px, 8vh, 64px); font-size: 1.05rem; }
+    #stop { flex: none; height: 48px; min-height: 0; font-size: 1.3rem; }
+    .card { padding: 8px 10px; }
+    .big { font-size: 1.6rem; }
+    .plot { min-height: 60px; }
+    .tools { flex-wrap: nowrap; gap: 5px; }
+    .tools button { padding: 0 8px; font-size: .8rem; flex: none; }
+    .tools input { width: 0; flex: 1; min-width: 56px; font-size: .8rem; }
+    #loadLog { height: 3.5em; }
+  }
+  /* very small phones: drop the extras so the controls and graph still fit */
+  @media (max-width: 360px) { .wd { display: none; } }
+  @media (max-width: 720px) and (max-height: 620px) {
+    #loadLog { display: none; }
+    .title { margin-bottom: 4px; }
+    label { margin-top: 2px; }
+    .meter { margin-top: 5px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Rail Robot</h1>
-  <div>Link: <span id="conn" class="bad">connecting...</span> &middot; watchdog trips: <span id="trips">0</span></div>
+  <header>
+    <h1>Rail Robot</h1>
+    <span class="muted">Link <span id="conn" class="bad">connecting...</span></span>
+    <span class="muted wd">watchdog trips <span id="trips">0</span></span>
+    <span class="muted keys">hold to move &middot; &larr;&rarr;/AD drive &middot; &uarr;&darr;/WS lift &middot;
+      Space = STOP &middot; auto-stop after __WATCHDOG_MS__ ms without contact</span>
+  </header>
 
-  <section>
-    <h2>DRIVE (M1) &mdash; output <span id="driveOut">0</span>%</h2>
-    <div class="row">
-      <button class="hold" data-motor="drive" data-dir="-1">&#9664; Back</button>
-      <button class="hold" data-motor="drive" data-dir="1">Forward &#9654;</button>
+  <div class="col">
+    <div class="card">
+      <div class="title">DRIVE <b><span id="driveOut">0</span>%</b></div>
+      <div class="row">
+        <button class="hold" data-motor="drive" data-dir="-1">&#9664; Back</button>
+        <button class="hold" data-motor="drive" data-dir="1">Forward &#9654;</button>
+      </div>
+      <div class="meter"><div id="driveBar"></div></div>
+      <label>Speed <input id="driveSpeed" type="range" min="10" max="100" value="60"><span><span id="driveSpeedVal">60</span>%</span></label>
     </div>
-    <div class="meter"><div id="driveBar"></div></div>
-    <label>Speed <input id="driveSpeed" type="range" min="10" max="100" value="60"> <span id="driveSpeedVal">60</span>%</label>
-  </section>
 
-  <section>
-    <h2>LIFT (M2) &mdash; output <span id="liftOut">0</span>%</h2>
-    <div class="row">
-      <button class="hold" data-motor="lift" data-dir="1">&#9650; Up</button>
-      <button class="hold" data-motor="lift" data-dir="-1">&#9660; Down</button>
+    <div class="card">
+      <div class="title">LIFT <b><span id="liftOut">0</span>%</b></div>
+      <div class="row">
+        <button class="hold" data-motor="lift" data-dir="1">&#9650; Up</button>
+        <button class="hold" data-motor="lift" data-dir="-1">&#9660; Down</button>
+      </div>
+      <div class="meter"><div id="liftBar"></div></div>
+      <label>Speed <input id="liftSpeed" type="range" min="10" max="100" value="50"><span><span id="liftSpeedVal">50</span>%</span></label>
     </div>
-    <div class="meter"><div id="liftBar"></div></div>
-    <label>Speed <input id="liftSpeed" type="range" min="10" max="100" value="50"> <span id="liftSpeedVal">50</span>%</label>
-  </section>
 
-  <section>
-    <h2>LOAD CELL (KB2040) &mdash; <span id="loadConn" class="bad">not connected</span></h2>
-    <div><span class="big" id="loadNow">--</span> <span class="sub" id="loadUnits"></span></div>
-    <div class="sub">stable: <span id="loadStable">--</span>
-      <span class="legend"><span style="background:#5b6573"></span>raw<span style="background:#4fa3ff"></span>filtered</span></div>
-    <canvas id="loadPlot"></canvas>
+    <button id="stop">STOP</button>
+  </div>
+
+  <div class="card load">
+    <div class="title">LOAD CELL <span id="loadConn" class="bad">not connected</span></div>
+    <div class="readout">
+      <span class="big" id="loadNow">--</span><span class="muted" id="loadUnits"></span>
+      <span class="muted">stable <b id="loadStable">--</b></span>
+      <span class="muted legend"><i style="background:#5b6573"></i>raw<i style="background:#4fa3ff"></i>filtered</span>
+    </div>
+    <div class="plot"><canvas id="loadPlot"></canvas></div>
     <div class="tools">
       <button data-cmd="t">Tare</button>
       <input id="calGrams" type="number" min="1" step="any" placeholder="grams">
@@ -435,12 +481,7 @@ PAGE = r"""<!DOCTYPE html>
       <button data-cmd="v">Volts</button>
     </div>
     <div id="loadLog"></div>
-  </section>
-
-  <button id="stop">STOP</button>
-  <p class="hint">Hold a button (or key) to move; release to stop.<br>
-     Keys: &larr;/&rarr; or A/D drive &middot; &uarr;/&darr; or W/S lift &middot; Space / Esc = STOP.<br>
-     The robot stops by itself if this page loses contact for __WATCHDOG_MS__ ms.</p>
+  </div>
 </main>
 <script>
 const HEARTBEAT_MS = __HEARTBEAT_MS__;
@@ -582,10 +623,9 @@ function pollLoad() {
       load.units = d.units;
       $("loadConn").textContent = d.connected ? "connected" : "not connected";
       $("loadConn").className = d.connected ? "ok" : "bad";
-      const u = d.units || "?";
       const last = load.samples[load.samples.length - 1];
       $("loadNow").textContent = last ? last[2].toFixed(1) : "--";
-      $("loadUnits").textContent = d.units === "mV" ? "mV (not calibrated yet)" : u;
+      $("loadUnits").textContent = d.units === "mV" ? "mV (not calibrated)" : (d.units || "");
       $("loadStable").textContent = d.stable === null ? "--" : d.stable.toFixed(1) + " g";
     })
     .catch(() => {})
@@ -612,7 +652,7 @@ function drawLoad() {
   const Y = v => T + ph * (hi - v) / (hi - lo);
   // grid + labels
   ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = "#8a94a0"; ctx.strokeStyle = "#2a3038"; ctx.lineWidth = 1;
-  const step = niceStep((hi - lo) / 4);
+  const step = niceStep((hi - lo) / Math.max(1, Math.min(4, Math.floor(ph / 30))));  // fewer labels on a short graph
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
     ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(L + pw, Y(v)); ctx.stroke();
     ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.fillText(+v.toFixed(3), L - 6, Y(v));
