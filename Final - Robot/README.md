@@ -7,6 +7,7 @@ Final - Robot/
 ├── circuit/
 │   ├── circuit_diagram.png / .pdf    full Pi + L298N + motors schematic
 │   └── make_circuit_diagram.py       regenerates it (reads pins from pi/robot_server.py)
+├── analysis/analyze_trials.py        calibration + accuracy + noise report from recorded trials
 ├── kb2040/code.py                    load cell firmware (CircuitPython), prints readings over USB
 └── pi/                               copy this folder to the Pi
     ├── robot_server.py               web server + motor control
@@ -100,6 +101,24 @@ To keep a calibration after a reboot, copy the `SAVED_CAL = (...)` line from the
 
 The page can only send `t s v h l x f`, `a <g>` and `c <g>`. Anything else, including Ctrl-C, is refused, so the page can't stop the KB2040 program. While the Pi is connected, use the page to send commands rather than a second serial monitor.
 
+## Load cell trials (calibration and noise data)
+
+The page's **Trial** row records 3 s of readings per trial and appends a row to `~/robot/trials.csv` on the Pi. Download it from the **CSV** link. Each row stores the mean and spread of the readings, the KB2040's tare voltage, and whether either motor ran during the trial.
+
+1. **Keep the KB2040 uncalibrated (mV) while collecting.** The analysis then fits the calibration from raw data.
+2. **Hang the spring scale from the hook, zero it, and press Tare** with nothing pulling. The scale's own weight is then part of the zero.
+3. **For each trial:** pull to a mark, hold it steady, type the scale reading as **ref g**, and press **Record 3 s** (Enter also works).
+   - Cover 0-1000 g in 100 g steps.
+   - Go up and back down, and repeat the whole sweep 3 times.
+4. **For noise trials,** prop the wheels off the rail and hold **Forward** while recording. Add a note such as `motor 60%`.
+5. **Analyze** on the laptop: `python "Final - Robot/analysis/analyze_trials.py"`.
+   - It downloads the CSV from the Pi and prints a `SAVED_CAL = (...)` line for `code.py`.
+   - It also lists each trial's error and checks the weight categories (thresholds 550 g / 850 g).
+   - It reports noise per condition, and flags typos or unsettled trials as outliers.
+   - It saves a plot as `trials_report.png`.
+
+To start a fresh data set, rename or delete `~/robot/trials.csv` on the Pi.
+
 ## 6. Run at boot (already set up on leroy)
 
 The server runs as a **per-user systemd service**, so no `sudo` is needed. It starts at power-on and restarts itself if it crashes. It was set up with:
@@ -135,3 +154,5 @@ On battery: plug in the power bank, wait about 30 s, then open `http://10.243.86
 | Page says NO CONNECTION | Pi IP changed (`hostname -I`), different Wi-Fi network, server not running |
 | `Address already in use` / `GPIO busy` | The boot service is already running: `systemctl --user stop robot` |
 | Pi reboots when motors start | Pi and motors must have separate supplies, joined only by GND |
+| Load cell reading doesn't change with weight | Press hard on the cell's free end with the page open; it should move by hundreds of mV. No movement means an electrical fault: check amp power, excitation (E+/E-) voltage, the signal changing by ~1 mV at S+/S- when pressed, and amp output on A0. Movement only by hand means the load isn't reaching the cell: one end bolted, load on the free end, pulling along the arrow |
+| Load cell zero not 0.2-0.5 V | Turn the Vref pot (watch **Volts**), then **Tare** |

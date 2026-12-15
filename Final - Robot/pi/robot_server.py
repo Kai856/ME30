@@ -214,6 +214,7 @@ class LoadCell:
         self.seq = 0
         self.msg_seq = 0
         self.units = None
+        self.tare_v = None    # KB2040 zero (volts), from its status / tare lines
         self.stable = None
         self.port = None
         self._fd = None
@@ -322,6 +323,10 @@ class LoadCell:
                 self.samples.append((self.seq, time.monotonic(), float(m.group(1)), float(m.group(2))))
             return
         text = line[1:].strip() if line.startswith("#") else line
+        tv = re.search(r"tare\s*=\s*(-?[\d.]+)", text)
+        if tv:
+            with self.lock:
+                self.tare_v = float(tv.group(1))
         if text.startswith("status:"):
             u = re.search(r"units=(\w+)", text)
             with self.lock:
@@ -338,6 +343,11 @@ class LoadCell:
                 self.units = "g"
         self._add_message(text)
 
+    def samples_since(self, t0):
+        """(raw, filtered) pairs received at or after time.monotonic() == t0."""
+        with self.lock:
+            return [(r, f) for _, t, r, f in self.samples if t >= t0]
+
     def snapshot(self, since=0, msince=0):
         now = time.monotonic()
         with self.lock:
@@ -353,6 +363,86 @@ class LoadCell:
                             if s > since and now - t <= LOAD_HISTORY_S],
                 "messages": [[s, m] for s, m in self.messages if s > msince],
             }
+
+
+# --------------------------------------------------------------------------
+# Calibration / noise trials -> CSV
+# --------------------------------------------------------------------------
+TRIALS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trials.csv")
+TRIAL_FIELDS = ["time", "trial", "ref_g", "note", "units", "n", "mean_raw", "sd_raw", "mean_filt", "sd_filt",
+                "min_raw", "max_raw", "tare_v", "drive_max_pct", "lift_max_pct", "secs"]
+
+
+class TrialLog:
+    """Records a few seconds of load cell readings per trial and appends one CSV row."""
+
+    NOTE_OK = re.compile(r"[^\w .%+\-/]")
+
+    def __init__(self, robot, loadcell, path=TRIALS_CSV):
+        self.robot, self.loadcell, self.path = robot, loadcell, path
+        self.lock = threading.Lock()   # one trial at a time
+        self.count = self._existing_rows()
+
+    def _existing_rows(self):
+        try:
+            with open(self.path) as f:
+                return max(0, sum(1 for _ in f) - 1)
+        except OSError:
+            return 0
+
+    def record(self, ref_g, secs, note=""):
+        import csv
+        import statistics
+        note = self.NOTE_OK.sub("", note)[:40].strip()
+        if not self.lock.acquire(blocking=False):
+            return None, "a trial is already recording"
+        try:
+            if self.loadcell.snapshot(10**12, 10**12)["connected"] is False:
+                return None, "load cell not connected"
+            t0 = time.monotonic()
+            drive_max = lift_max = 0
+            while time.monotonic() - t0 < secs:   # watch the motors during the window
+                st = self.robot.status()
+                drive_max = max(drive_max, abs(st["drive"]["output"]))
+                lift_max = max(lift_max, abs(st["lift"]["output"]))
+                time.sleep(0.05)
+            pts = self.loadcell.samples_since(t0)
+            if len(pts) < 5:
+                return None, f"only {len(pts)} readings arrived - is the KB2040 streaming?"
+            raw = [r for r, _ in pts]
+            filt = [f for _, f in pts]
+            snap = self.loadcell.snapshot(10**12, 10**12)
+            self.count += 1
+            row = {
+                "time": time.strftime("%Y-%m-%d %H:%M:%S"), "trial": self.count, "ref_g": ref_g, "note": note,
+                "units": snap["units"] or "?", "n": len(pts),
+                "mean_raw": round(statistics.fmean(raw), 3), "sd_raw": round(statistics.pstdev(raw), 3),
+                "mean_filt": round(statistics.fmean(filt), 3), "sd_filt": round(statistics.pstdev(filt), 3),
+                "min_raw": min(raw), "max_raw": max(raw),
+                "tare_v": self.loadcell.tare_v if self.loadcell.tare_v is not None else "",
+                "drive_max_pct": drive_max, "lift_max_pct": lift_max, "secs": secs,
+            }
+            new_file = not os.path.exists(self.path) or os.path.getsize(self.path) == 0
+            with open(self.path, "a", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=TRIAL_FIELDS)
+                if new_file:
+                    w.writeheader()
+                w.writerow(row)
+            motor = f", drive {drive_max}%" if drive_max else ""
+            motor += f", lift {lift_max}%" if lift_max else ""
+            self.loadcell._add_message(
+                f"trial {row['trial']}: ref {ref_g:g} g -> {row['mean_filt']:.1f} {row['units']}"
+                f" (sd {row['sd_raw']:.1f}, n={row['n']}{motor}){' [' + note + ']' if note else ''}")
+            return row, None
+        finally:
+            self.lock.release()
+
+    def csv_bytes(self):
+        try:
+            with open(self.path, "rb") as f:
+                return f.read()
+        except OSError:
+            return (",".join(TRIAL_FIELDS) + "\n").encode()
 
 
 # --------------------------------------------------------------------------
@@ -401,7 +491,11 @@ PAGE = r"""<!DOCTYPE html>
   .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
   .plot { flex: 1; min-height: 110px; position: relative; margin-top: 8px; }
   #loadPlot { position: absolute; inset: 0; width: 100%; height: 100%; background: #181c22; border-radius: 8px; }
-  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .tools input.note { width: 150px; }
+  .tools a { color: #4fa3ff; }
+  #trialBtn { background: #2f6f9e; }
+  #trialBtn:disabled { background: #555; cursor: wait; }
   .tools button { height: 34px; padding: 0 12px; border-radius: 8px; background: #3a4a5e; font-weight: 600; font-size: .9rem; }
   .tools input { width: 84px; height: 34px; border-radius: 8px; border: 1px solid #3a4a5e; background: #15181d;
                  color: #fff; padding: 0 8px; font: inherit; font-size: .9rem; }
@@ -419,6 +513,7 @@ PAGE = r"""<!DOCTYPE html>
     .tools { flex-wrap: nowrap; gap: 5px; }
     .tools button { padding: 0 8px; font-size: .8rem; flex: none; }
     .tools input { width: 0; flex: 1; min-width: 56px; font-size: .8rem; }
+    .tools input.note { width: 0; min-width: 70px; }
     #loadLog { height: 3.5em; }
   }
   /* very small phones: drop the extras so the controls and graph still fit */
@@ -479,6 +574,14 @@ PAGE = r"""<!DOCTYPE html>
       <button id="calBtn">Calibrate</button>
       <button data-cmd="s">Status</button>
       <button data-cmd="v">Volts</button>
+    </div>
+    <div class="tools trial">
+      <span class="muted">Trial</span>
+      <input id="trialRef" type="number" min="0" step="any" placeholder="ref g">
+      <input id="trialNote" type="text" maxlength="40" placeholder="note (optional)" class="note">
+      <button id="trialBtn">Record 3 s</button>
+      <span class="muted">n=<b id="trialCount">0</b></span>
+      <a href="/trials.csv" class="muted">CSV</a>
     </div>
     <div id="loadLog"></div>
   </div>
@@ -565,7 +668,10 @@ const KEYS = {
 const typing = e => e.target instanceof HTMLInputElement && e.target.type !== "range";
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") { e.preventDefault(); stopAll(); if (typing(e)) e.target.blur(); return; }
-  if (typing(e)) { if (e.key === "Enter") $("calBtn").click(); return; }  // typing grams, not driving
+  if (typing(e)) {  // typing in a field, not driving
+    if (e.key === "Enter") (e.target.id.startsWith("trial") ? $("trialBtn") : $("calBtn")).click();
+    return;
+  }
   if (e.key === " ") { e.preventDefault(); stopAll(); return; }
   const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!k) return;
@@ -574,9 +680,12 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keyup", e => {
   if (typing(e)) return;
+  if (e.key === " ") e.preventDefault();  // Space is STOP only: never also "click" a focused button
   const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (k) release(k[0], k[1]);
 });
+// a clicked button keeps keyboard focus; drop it so later keys can't re-trigger it
+document.addEventListener("click", e => { if (e.target instanceof HTMLButtonElement) e.target.blur(); });
 
 // Losing focus means we will never see the key-up / pointer-up: stop.
 window.addEventListener("blur", stopAll);
@@ -597,6 +706,18 @@ $("calBtn").addEventListener("click", () => {
   const g = Number($("calGrams").value);
   if (!(g > 0)) { logLine("! enter the known weight in grams first"); return; }
   loadCmd("c " + g);
+});
+
+$("trialBtn").addEventListener("click", () => {
+  const ref = $("trialRef").value.trim();
+  if (ref === "" || !(Number(ref) >= 0)) { logLine("! enter the reference weight in grams (spring scale reading)"); return; }
+  const b = $("trialBtn");
+  b.disabled = true; b.textContent = "Recording...";
+  const q = `ref=${encodeURIComponent(ref)}&secs=3&note=${encodeURIComponent($("trialNote").value)}`;
+  fetch(`/api/trial?${q}`, { method: "POST", cache: "no-store" })
+    .then(r => r.json()).then(j => { if (!j.ok) logLine("! trial: " + j.error); })
+    .catch(() => logLine("! no connection to Pi"))
+    .finally(() => { b.disabled = false; b.textContent = "Record 3 s"; });
 });
 
 function logLine(text) {
@@ -621,6 +742,7 @@ function pollLoad() {
       if (d.messages.length) load.msince = d.messages[d.messages.length - 1][0];
       load.samples = load.samples.filter(s => s[0] >= now - LOAD_WINDOW_S);
       load.units = d.units;
+      $("trialCount").textContent = d.trials;
       $("loadConn").textContent = d.connected ? "connected" : "not connected";
       $("loadConn").className = d.connected ? "ok" : "bad";
       const last = load.samples[load.samples.length - 1];
@@ -700,6 +822,7 @@ PAGE_BYTES = (
 class Handler(BaseHTTPRequestHandler):
     robot = None     # set in main()
     loadcell = None  # set in main()
+    trials = None    # set in main()
 
     def _send(self, code, body, ctype):
         self.send_response(code)
@@ -725,7 +848,18 @@ class Handler(BaseHTTPRequestHandler):
                 msince = int(q.get("msince", ["0"])[0])
             except ValueError:
                 since = msince = 0
-            self._json(self.loadcell.snapshot(since, msince))
+            snap = self.loadcell.snapshot(since, msince)
+            snap["trials"] = self.trials.count if self.trials else 0
+            self._json(snap)
+        elif path == "/trials.csv":
+            body = self.trials.csv_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv")
+            self.send_header("Content-Disposition", 'attachment; filename="trials.csv"')
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
         else:
             self._json({"error": "not found"}, 404)
 
@@ -743,6 +877,17 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/stop":
             self.robot.stop_all(sid, seq)
             self._json(self.robot.status())
+        elif url.path == "/api/trial":
+            try:
+                ref = float(q["ref"][0])
+                secs = float(q.get("secs", ["3"])[0])
+                if not (0 <= ref <= 5000 and 0.5 <= secs <= 20):
+                    raise ValueError
+            except (KeyError, IndexError, ValueError):
+                self._json({"ok": False, "error": "need ref=0..5000 g and secs=0.5..20"}, 400)
+                return
+            row, err = self.trials.record(ref, secs, q.get("note", [""])[0])
+            self._json({"ok": row is not None, "row": row, "error": err}, 200 if row else 409)
         elif url.path == "/api/load/cmd":
             ok, info = self.loadcell.send(q.get("c", [""])[0])
             self._json({"ok": ok, "error": None if ok else info}, 200 if ok else 400)
@@ -792,6 +937,7 @@ def main():
     loadcell = LoadCell(args.loadcell)
     Handler.loadcell = loadcell
     loadcell.start()
+    Handler.trials = TrialLog(robot, loadcell)
 
     def on_sigterm(*_):
         raise KeyboardInterrupt
